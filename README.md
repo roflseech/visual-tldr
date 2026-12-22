@@ -9,9 +9,7 @@
 A skill for Claude Code, Codex, Copilot and other coding agents.<br>
 It turns a pull request, a system or a whole project into one page that you understand at a glance.
 
-[Example pages](https://roflseech.github.io/visual-tldr/) · [Install](#install) · [What to ask](#what-to-ask) · [How exact is it?](#how-exact-is-it) · [Limits](#limits)
-
-<a href="https://roflseech.github.io/visual-tldr/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp"><img src="docs/hero-light.webp" alt="A page about a pull request: a click on a step opens its explanation and the real code. After it a page about a system, one about a whole project and one about an incident."></picture></a>
+[Example pages](https://roflseech.github.io/visual-tldr/) · [Install](#install) · [What to ask](#what-to-ask)
 
 </div>
 
@@ -108,7 +106,12 @@ npx skills add roflseech/visual-tldr
 | claude.ai | Download the ZIP from the [newest release](https://github.com/roflseech/visual-tldr/releases/latest) and add it under Skills. There it works for files that you upload and for ideas, not for a repository on your computer |
 | By hand | Copy the folder `skills/visual-tldr` into `.claude/skills/` or `.agents/skills/` of a project, or of your home folder |
 
-To update: `claude plugin update visual-tldr@roflseech-skills`, `npx skills update`, or copy the folder again.
+To update:
+
+- **Claude Code:** `claude plugin marketplace update roflseech-skills`, then `claude plugin update visual-tldr@roflseech-skills`
+- **Codex, as a plugin:** `codex plugin marketplace upgrade`
+- **With npx:** `npx skills update`
+- **By hand:** copy the folder again
 
 </details>
 
@@ -129,24 +132,6 @@ It was built and tested with Claude Code. In Codex and Copilot only the installa
 
 *Show me …* usually leads to a page. To be sure, ask for one (*make a page of …*) or begin with `/visual-tldr`. A plain question like *how do payments work?* and a change of a few lines get a plain answer in the chat, and that is often enough. Vague requests are fine: the agent finds the files by itself.
 
-## How exact is it?
-
-**Scripts collect the facts, the agent explains them.** Files, links between them, changed lines, values, sizes and history come from scripts and are the same every time. What it means is written by the agent, and that is where mistakes can happen. So whatever it says about code carries its place, the build refuses places that don't exist, and every chapter that a script made says so.
-
-Links and names are read without a compiler, so that nothing has to be installed or built. I compared the results with tools that do it properly:
-
-| | compared with | in | links between files not found | functions, methods and types not found |
-|---|---|---|--:|--:|
-| TypeScript, JavaScript | the TypeScript compiler | hono | 0 of 1,018 | 2 of 1,949 |
-| Python | Python's own parser, grimp | pip | 2 of 1,783 | 3 of 6,050 |
-| Java | tree-sitter | gson | not compared | 8 of 4,080 |
-| Kotlin | tree-sitter | okio | not compared | 2 of 2,979 |
-| C# | tree-sitter | Newtonsoft.Json | not compared | 53 of 9,321 |
-| Rust | tree-sitter | ripgrep | not compared | 27 of 2,854, unit tests aside |
-| C++ | tree-sitter | leveldb | not compared | 20 of 1,889, macros aside |
-
-It drew no link in hono and pip that isn't there. Your project will have its own surprises, so please tell me when a link is wrong.
-
 ## Why not just ask the agent for a page?
 
 You can, and for a small question that is enough. The skill helps when the page has to be right, or when you will come back to it:
@@ -162,25 +147,6 @@ It runs `git` and, if there is one, Edge or Chrome without a window, to look at 
 
 Your agent is another matter: what it reads goes to the provider of its model, with this skill as without it. [SECURITY.md](SECURITY.md) has the details.
 
-## Limits
-
-- **The explanations are as good as the model that writes them.** The best check is the code beside them.
-- **Nine languages are read with names, links and callers:** C#, Python, JavaScript, TypeScript, C, C++, Rust, Java and Kotlin. Of other languages it knows only lines, changes and history, and it says so on the page.
-- **It reads code, it doesn't run it.** Calls through reflection, dependency injection or event names are not seen. "Nothing uses this" is a hint, not a proof.
-- **It is no bug finder,** and it never says that something is safe to merge.
-- **A page costs time and tokens.** The example pages took 34 to 75 minutes each, because every sentence was compared with its source. If you need less, ask for less: *a short page*, or *only the risky part*.
-- **A page contains what it shows,** source code included. Look at it before you pass it on.
-
-### Something else may suit you better
-
-- a map inside the pull request itself: [PR Lens](https://github.com/coldteadotai/pr-lens) or [archify](https://github.com/tt-a1i/archify)
-- comments on single lines that go back to the agent: [plannotator](https://github.com/backnotprop/plannotator)
-- a graph that your agent can query: [graphify](https://github.com/Graphify-Labs/graphify) or [GitNexus](https://github.com/abhigyanpatwari/GitNexus)
-- one polished diagram for a document: [diagram-design](https://github.com/cathrynlavery/diagram-design)
-- somebody who looks for bugs: `/code-review` in Claude Code, CodeRabbit or Greptile
-
-## Contributing
-
-The most useful thing is a wrong reading: a link that isn't there, or living code called unused. Please [open an issue](https://github.com/roflseech/visual-tldr/issues) with the smallest piece of code that shows it. Everything else is in [CONTRIBUTING.md](CONTRIBUTING.md).
+---
 
 Built with Claude Code. [MIT licence](LICENSE); the three bundled libraries (D3, ECharts, elkjs) keep [their own](skills/visual-tldr/assets/lib/LICENSES.md).

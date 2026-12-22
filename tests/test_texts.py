@@ -99,7 +99,7 @@ class Texts(unittest.TestCase):
     def test_one_version(self):
         """The two manifests, the marketplace and the list of changes speak of the same thing."""
         a, b, shop = (json.loads((ROOT / f).read_text(encoding='utf-8')) for f in ('plugin.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'))
-        self.assertEqual({k: v for k, v in a.items() if k != '$schema'}, {k: v for k, v in b.items() if k != 'displayName'})
+        self.assertEqual({k: v for k, v in a.items() if k not in ('$schema', 'extensions')}, {k: v for k, v in b.items() if k != 'displayName'})
         self.assertEqual((a['name'], shop['plugins'][0]['name'], shop['plugins'][0]['description']), (SKILL.name, a['name'], a['description']))
         self.assertEqual(re.search(r'^## \[?(\d+\.\d+\.\d+)', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M).group(1), a['version'])
         self.assertIn(a['license'], (ROOT / 'LICENSE').read_text(encoding='utf-8'))

@@ -1,0 +1,127 @@
+{
+ "view": "custom",
+ "of": "items",
+ "title": "Seven recipes, two cakes, one winner",
+ "script": "cookbook.js",
+ "data": {
+  "lines": [
+   {
+    "cake": "CakeWithRockCandy_Dish",
+    "rows": [
+     {
+      "dish": "SweetCream_Dish",
+      "parts": [
+       [
+        "Seed",
+        3,
+        false
+       ]
+      ]
+     },
+     {
+      "dish": "RockCandy_Dish",
+      "parts": [
+       [
+        "PhoenixChick",
+        1,
+        true
+       ],
+       [
+        "SweetCream_Dish",
+        1,
+        false
+       ]
+      ]
+     },
+     {
+      "dish": "SweetDough_Dish",
+      "parts": [
+       [
+        "Seed",
+        3,
+        false
+       ],
+       [
+        "GoldenEgg",
+        1,
+        false
+       ],
+       [
+        "SpecialSpoon",
+        1,
+        true
+       ]
+      ]
+     }
+    ],
+    "also": [],
+    "total": "in all: 9 seeds, 1 golden egg"
+   },
+   {
+    "cake": "SpicyCakeWithPepper_Dish",
+    "rows": [
+     {
+      "dish": "SpicySauce_Dish",
+      "parts": [
+       [
+        "Pepper",
+        1,
+        false
+       ],
+       [
+        "SlimeCritterEgg",
+        1,
+        false
+       ]
+      ]
+     },
+     {
+      "dish": "SavoryDough_Dish",
+      "parts": [
+       [
+        "Seed",
+        3,
+        false
+       ],
+       [
+        "RockCritterEgg",
+        1,
+        false
+       ],
+       [
+        "SpecialSpoon",
+        1,
+        true
+       ]
+      ]
+     }
+    ],
+    "also": [
+     [
+      "SlimeCritterEgg",
+      1
+     ]
+    ],
+    "total": "in all: 1 pepper, 2 slime critter's eggs, 3 seeds, 1 rock critter's egg"
+   }
+  ],
+  "source": {
+   "Seed": "from the Groens",
+   "SlimeCritterEgg": "from the Gluecoses",
+   "SpecialSpoon": "from a Gluecose",
+   "RockCritterEgg": "from the Klippers",
+   "GoldenEgg": "from the big Klipper",
+   "Pepper": "from Cerise",
+   "PhoenixChick": "with you from the start"
+  },
+  "teacher": {
+   "CakeWithRockCandy_Dish": "taught by Maqam",
+   "RockCandy_Dish": "found when Nar sneezes",
+   "SavoryDough_Dish": "taught by Terra",
+   "SpicyCakeWithPepper_Dish": "taught by Maqam",
+   "SpicySauce_Dish": "taught by Felfel",
+   "SweetCream_Dish": "taught by Maqam",
+   "SweetDough_Dish": "taught by Cerise"
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "roflseech-skills",
+  "description": "Skills that turn code, changes and other subjects into pictures",
+  "owner": {
+    "name": "roflseech",
+    "url": "https://github.com/roflseech"
+  },
+  "plugins": [
+    {
+      "name": "visual-tldr",
+      "source": "./",
+      "description": "Shows what a merge request touches, how a system works now, and how the big systems of a project interact: an interactive page drawn from the real code, in one HTML file that works offline."
+    }
+  ]
+}

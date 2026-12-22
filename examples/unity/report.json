@@ -1,0 +1,397 @@
+{
+ "title": "Chop Chop: every item, and the way to the winning cake",
+ "subtitle": "[UnityTechnologies/open-project-1](https://github.com/UnityTechnologies/open-project-1/tree/608eac98df29cd97821a6115cd52dfb9027345b1) at commit 608eac98, [Apache-2.0](https://github.com/UnityTechnologies/open-project-1/blob/608eac98df29cd97821a6115cd52dfb9027345b1/LICENSE). Read from its scripts, assets and scenes; the game itself was not run.",
+ "summary": "**You cook your way across an island.** You play Hamlet, a pig who comes to a food festival and has to win over its judge. There is no shop, and nothing lies around. Almost all you cook with drops from {{counted.critters}} critters, the recipes come from four people and a sneeze, and a pot turns them into dishes.\n\n**Two lines of recipes, one winner.** The sweet line ends in the cake that wins the festival, the savoury line in the cake that loses it. The way there has {{counted.steps}} steps in {{counted.acts}} acts.\n\n**It can be won, but it is not finished.** {{stranded}} of the {{items}} items can’t be got, a new game starts with a test bag full of ingredients, and the two answers to the judge are swapped.",
+ "script": "make.py",
+ "sets": {
+  "items": [
+   "words.json",
+   "items.json",
+   "recipes.json",
+   "startbag.json",
+   "content.json"
+  ]
+ },
+ "numbers": {
+  "counted": "counted.json",
+  "items": {
+   "count": "items",
+   "where": {
+    "kind": [
+     "ingredient",
+     "tool",
+     "dish",
+     "recipe",
+     "stranded"
+    ]
+   }
+  },
+  "stranded": {
+   "count": "items",
+   "where": {
+    "kind": "stranded"
+   }
+  },
+  "got": {
+   "count": "items",
+   "where": {
+    "kind": [
+     "ingredient",
+     "tool",
+     "dish",
+     "recipe"
+    ]
+   }
+  }
+ },
+ "kinds": {
+  "ingredient": {
+   "label": "To cook with",
+   "color": "green"
+  },
+  "tool": {
+   "label": "Tools",
+   "color": "yellow"
+  },
+  "dish": {
+   "label": "Dishes",
+   "color": "orange"
+  },
+  "recipe": {
+   "label": "Recipes",
+   "color": "blue"
+  },
+  "stranded": {
+   "label": "Nobody can get these",
+   "color": "gray"
+  },
+  "person": {
+   "label": "People",
+   "color": "violet"
+  },
+  "critter": {
+   "label": "Critters",
+   "color": "red"
+  }
+ },
+ "fields": {
+  "get": {
+   "label": "From"
+  },
+  "use": {
+   "label": "For"
+  },
+  "heals": {
+   "label": "Health when eaten",
+   "unit": "♥",
+   "text": "Hamlet has 50 at most"
+  },
+  "seeds": {
+   "label": "Seeds in it, all in all"
+  },
+  "bag": {
+   "label": "In the bag of a new game"
+  },
+  "where": {
+   "label": "Where"
+  },
+  "count": {
+   "label": "How many"
+  },
+  "bites": {
+   "label": "Takes from you with a hit",
+   "text": "of the 50 health that Hamlet has"
+  },
+  "planned": {
+   "text": "dashed: nobody can get it"
+  },
+  "shelf": false
+ },
+ "linkKinds": {
+  "needs": {
+   "label": "Goes into",
+   "back": "Made from"
+  },
+  "gives": {
+   "label": "Gives",
+   "back": "Comes from",
+   "field": "gives"
+  },
+  "wants": {
+   "label": "Asks for",
+   "back": "Asked for by",
+   "field": "wants"
+  }
+ },
+ "tiles": [
+  [
+   {
+    "count": "items",
+    "where": {
+     "kind": [
+      "ingredient",
+      "tool",
+      "dish",
+      "recipe"
+     ]
+    }
+   },
+   "items you can get"
+  ],
+  [
+   {
+    "count": "items",
+    "where": {
+     "kind": "stranded"
+    }
+   },
+   "items nobody can get"
+  ],
+  [
+   {
+    "count": "items",
+    "where": {
+     "kind": "dish"
+    }
+   },
+   "dishes, two of them cakes"
+  ],
+  [
+   "{{counted.steps}}",
+   "steps in {{counted.acts}} acts"
+  ],
+  [
+   {
+    "count": "items",
+    "where": {
+     "kind": "person"
+    }
+   },
+   "people with a part in the story"
+  ],
+  [
+   "{{counted.critters}}",
+   "critters to fight"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "Across the island",
+   "text": "The whole game on one map. Follow the numbers from the boat to the judge, and click a person, a critter or an item to read more about it.",
+   "views": [
+    "island.json"
+   ]
+  },
+  {
+   "title": "What to cook",
+   "text": "What goes into every dish, who teaches it, and where it leads. You can bake both cakes, but the judge takes only one.",
+   "views": [
+    "cookbook.json"
+   ]
+  },
+  {
+   "title": "Every item",
+   "text": "What each one is good for and how you get it. The number is the health it gives back when you eat it.",
+   "views": [
+    {
+     "view": "grid",
+     "of": "items",
+     "where": {
+      "kind": [
+       "ingredient",
+       "tool",
+       "dish",
+       "recipe",
+       "stranded"
+      ]
+     },
+     "title": "{{got}} items you can get, {{stranded}} you can’t",
+     "badge": "heals",
+     "show": [
+      "get",
+      "use"
+     ],
+     "group": "shelf",
+     "groups": [
+      {
+       "id": "cook",
+       "name": "To cook with",
+       "text": "five things that go into the pot, and two tools that come out again"
+      },
+      {
+       "id": "dish",
+       "name": "Dishes",
+       "text": "out of any of the {{counted.pots}} pots"
+      },
+      {
+       "id": "recipe",
+       "name": "Recipes",
+       "text": "without one the pot does nothing"
+      },
+      {
+       "id": "nobody",
+       "name": "Nobody can get these",
+       "text": "left over, or not yet built in"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Step by step",
+   "text": "The acts follow one another, and there are no side quests. Only Ayud and Terra can be helped in either order.",
+   "views": [
+    "steps.json"
+   ]
+  },
+  {
+   "title": "Loose ends",
+   "text": "What does not fit together in this version, the most important first. All of it was read in the files; what still has to be tried in the running game says so.",
+   "views": [
+    "judge.json",
+    "bag.json",
+    {
+     "view": "check"
+    }
+   ]
+  }
+ ],
+ "check": [
+  {
+   "title": "The two answers to the judge are swapped",
+   "level": "high",
+   "text": "“A spicy flavour” counts as the winning answer and looks for the sweet cake, “A sweet delight” counts as the losing one and looks for the savoury cake. So whoever brings only the sweet cake and says so is asked “Where is it?”. Swapping the two texts in the string table mends it.",
+   "how": "read in the string table and the code",
+   "code": [
+    "Assets/LocalizationFiles/AssetTables/QuestSystem/Questline Dialogue_en.asset:467-472",
+    "Assets/LocalizationFiles/AssetTables/QuestSystem/Questline Dialogue Shared Data.asset:903-912",
+    "Assets/LocalizationFiles/AssetTables/QuestSystem/Questline Dialogue Shared Data.asset:1719-1726",
+    "Assets/Scripts/Quests/QuestManagerSO.cs:154-167",
+    "Assets/Scripts/Quests/QuestManager.asset:23-24"
+   ]
+  },
+  {
+   "title": "A new game starts with the test bag",
+   "level": "high",
+   "text": "The bag that every new game is filled from holds the same as the one called `Inventory_Test`: 20 each of the four critter ingredients, the spoon and the chick. Nobody has to fight for anything. When you empty it, leave the [[PhoenixChick|chick]] in: nothing else hands it out, and without it there is no rock candy.",
+   "how": "both assets compared",
+   "code": [
+    "Assets/ScriptableObjects/Inventory/Inventories/Inventory.asset:30-42",
+    "Assets/ScriptableObjects/Inventory/Inventories/Inventory_Test.asset:16-28",
+    "Assets/Scripts/Inventory/ScriptableObjects/InventorySO.cs:16-27",
+    "Assets/Scripts/SaveSystem/SaveSystem.cs:101-109"
+   ]
+  },
+  {
+   "title": "Every critter falls at the first hit",
+   "level": "high",
+   "text": "Their health is saved as `_maxHealth`, but the script now reads `_initialHealth`, so they start with 0. Meant were 20 and 30: four and six hits with Hamlet’s cane. `[FormerlySerializedAs(\"_maxHealth\")]` would bring the values back.",
+   "how": "read in the assets and the code",
+   "code": [
+    "Assets/ScriptableObjects/Configs/Health/BasicHealth.asset:15",
+    "Assets/ScriptableObjects/Configs/Health/EliteHealth.asset:15",
+    "HealthConfigSO.cs:6",
+    "Assets/Scripts/Characters/Damageable.cs:33-46",
+    "Assets/ScriptableObjects/Configs/Attacks/PigChefAttack.asset:15"
+   ]
+  },
+  {
+   "title": "Eat the pepper, and the story stops",
+   "level": "mid",
+   "text": "There are {{counted.peppers}} peppers in the whole game, and Felfel needs one of them to go on. The bag lets you eat all of them for 2 health each. After that act 4 can’t be finished any more.",
+   "how": "every source of pepper checked",
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step3/S3-Q1-QL4.asset:22-28",
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step4/S4-Q1-QL4.asset:16-27",
+    "Assets/Scripts/UI/Inventory/UIInventory.cs:296-303"
+   ]
+  },
+  {
+   "title": "Fall on the forest side, and nothing loads",
+   "level": "mid",
+   "text": "One exit at the edge of the upper town leads to a place that is no longer in the project (`Town_Upper.unity`, line 11845). By the code the input goes off, the screen fades out, and the loader never gets free again, so only a restart helps.",
+   "how": "read in the code, not seen happening",
+   "code": [
+    "Assets/Scripts/SceneManagement/SceneLoader.cs:79-100",
+    "Assets/Scripts/SceneManagement/SceneLoader.cs:133-173"
+   ]
+  },
+  {
+   "title": "Everybody at the market is Terra",
+   "level": "mid",
+   "text": "The base prefabs of the townsfolk carry the tag `NPC`, Terra’s role and Terra’s lines, and the {{counted.townsfolk}} at the market are plain copies. So each of them says “That cave is so dangerous...”, and in act 2 each can take Terra’s part: “Hey Hamlet, I’m Terra.” The farmer who only stands around at the farms is set to `Untagged`; they should be, too.",
+   "how": "read in the prefabs, not seen happening",
+   "code": [
+    "Assets/Prefabs/Characters/NPCs_BasePrefabs/Townsfolk_M.prefab:87-88",
+    "Assets/Prefabs/Characters/NPCs_BasePrefabs/Townsfolk_M.prefab:436-441",
+    "Assets/Prefabs/Characters/NPCs_BasePrefabs/Townsfolk_F.prefab:115-116",
+    "Assets/Scripts/Interaction/InteractionManager.cs:96-112"
+   ]
+  },
+  {
+   "title": "Nine items have no source",
+   "level": "mid",
+   "text": "Lemon, ginger and lobster stand only in the two default drop tables, which no critter on the island uses. A newly placed Groen, Gluecose or Klipper would drop them, and a Klipper would now and then fail over an item that was deleted. Onion, knife, hammer, lemonade and the lobster soup with its recipe are handed out nowhere.",
+   "how": "every reference to them followed",
+   "code": [
+    "Assets/ScriptableObjects/Configs/Droppables/BasicRewards.asset:16-26",
+    "Assets/ScriptableObjects/Configs/Droppables/EliteRewards.asset:16-26"
+   ]
+  },
+  {
+   "title": "Is losing meant to be final?",
+   "level": "ask",
+   "text": "After “uninspired” no scene follows, every quest is done, and nobody takes a second cake. Nothing warns the player, and Ayud even recommends “something savoury” for the judge.",
+   "how": "only the winning film names a scene to load",
+   "code": [
+    "Assets/Prefabs/Cutscenes/SweetDishCutscene.prefab:1115",
+    "Assets/ScriptableObjects/Quests/Questline6/Quest1/Step1/S1-Q1-QL6.asset:16-27"
+   ]
+  },
+  {
+   "title": "The spoon can be missed",
+   "level": "test",
+   "text": "The three Gluecoses come once, after Ayud’s call, and the first one you beat never drops the spoon. Whoever leaves the farms before beating a second one can’t get it any more, and Ayud’s quest waits for it. Today the test bag hides this.",
+   "how": "read in the prefab and the quest, to be tried once the bag is empty",
+   "code": [
+    "Assets/Prefabs/_SceneChunks/Interactables/Interactables_Farms.prefab:12-18",
+    "Assets/ScriptableObjects/Configs/Droppables/SlimeCritterSpecialReward.asset:21-27",
+    "Assets/ScriptableObjects/Quests/Questline2/Quest1/Step2/S2-Q1-QL2.asset:16-27"
+   ]
+  },
+  {
+   "title": "“Where is it?” may come again and again",
+   "level": "test",
+   "text": "The judge’s reply is saved as the start of a dialogue, the other six replies of this sort are not. So the step is checked again as soon as the box closes, and asks again.",
+   "how": "read in the code",
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline6/Quest1/Step1/ID-S1-Q1-QL6.asset:73",
+    "Assets/Scripts/Quests/QuestManagerSO.cs:224-248"
+   ]
+  },
+  {
+   "title": "Words still to be written",
+   "level": "low",
+   "text": "{{counted.standIns}} of the {{items}} descriptions are stand-ins such as “This is spicy pepper”. The {{counted.written}} written ones belong to the lobster and its soup, which nobody can get. French and Italian name {{counted.named}} of the {{got}} items that a player can get.",
+   "code": [
+    "Assets/LocalizationFiles/AssetTables/Inventory/Inventory Item Description_en.asset",
+    "Assets/LocalizationFiles/AssetTables/Inventory/Inventory Item Name_fr.asset",
+    "Assets/LocalizationFiles/AssetTables/Inventory/Inventory Item Name_it.asset"
+   ]
+  },
+  {
+   "title": "Small things about the items",
+   "level": "low",
+   "text": "- The spoon is drawn as a fork, and Ayud calls it “my hammer”.\n- Rock candy gives back 10 health, the cream that it is made of 20.\n- Both cakes give back 100, but Hamlet has 50.\n- The savoury cake is a “Savory Cake”, its dough a “Salty dough”, and to the judge you call it “A spicy flavour”.",
+   "code": [
+    "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpecialSpoon.asset:24",
+    "Assets/LocalizationFiles/AssetTables/QuestSystem/Questline Dialogue_en.asset:821-822",
+    "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCandy_Dish.asset:33",
+    "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetCream_Dish.asset:33",
+    "Assets/ScriptableObjects/Configs/Health/PigChef_Health.asset:15",
+    "Assets/LocalizationFiles/AssetTables/Inventory/Inventory Item Name_en.asset:133",
+    "Assets/LocalizationFiles/AssetTables/Inventory/Inventory Item Name_en.asset:145"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+[
+ {"id": "contract", "name": "Contract", "area": "People", "stage": "prepare", "size": "S", "days": 5, "status": "done", "text": "Signed on both sides."},
+ {"id": "keys", "name": "Test keys", "area": "People", "stage": "prepare", "size": "S", "days": 1, "status": "done", "needs": ["contract"]},
+ {"id": "wrap", "name": "One interface for both", "area": "Code", "stage": "prepare", "size": "M", "days": 4, "status": "done", "text": "The shop no longer knows which provider it talks to."},
+ {"id": "tests", "name": "Tests against the old one", "area": "Code", "stage": "prepare", "size": "M", "days": 3, "status": "in work", "needs": ["wrap"]},
+ {"id": "adapter", "name": "New adapter", "area": "Code", "stage": "build", "size": "L", "days": 8, "status": "open", "needs": ["wrap", "keys"]},
+ {"id": "webhooks", "name": "Webhooks", "area": "Code", "stage": "build", "size": "M", "days": 4, "status": "open", "needs": ["adapter"], "text": "Without them a refund never reaches the order."},
+ {"id": "cards", "name": "Saved cards moved", "area": "Data", "stage": "build", "size": "L", "days": 6, "status": "open", "needs": ["contract", "adapter"]},
+ {"id": "flag", "name": "Switch per customer", "area": "Code", "stage": "build", "size": "S", "days": 1, "status": "open", "needs": ["wrap"]},
+ {"id": "five", "name": "5% of the customers", "area": "People", "stage": "switch", "size": "S", "days": 3, "status": "open", "needs": ["adapter", "webhooks", "flag", "tests"]},
+ {"id": "books", "name": "Books compared", "area": "Data", "stage": "switch", "size": "M", "days": 2, "status": "open", "needs": ["five"]},
+ {"id": "all", "name": "Everybody", "area": "People", "stage": "switch", "size": "S", "days": 2, "status": "open", "needs": ["books", "cards"]},
+ {"id": "remove", "name": "Old adapter removed", "area": "Code", "stage": "clean", "size": "S", "days": 1, "status": "open", "needs": ["all"]}
+]

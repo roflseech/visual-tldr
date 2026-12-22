@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.webp binary
+skills/visual-tldr/assets/lib/* linguist-vendored -diff

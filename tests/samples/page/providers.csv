@@ -1,0 +1,5 @@
+id,name,kind,fee,countries,methods,payout
+north,Northpay,provider,2.9,46,38,2
+penny,Pennywise,provider,1.8,12,9,5
+grid,Gridpay,provider,2.4,31,52,1
+harbor,Harbor,provider,2.1,28,14,3

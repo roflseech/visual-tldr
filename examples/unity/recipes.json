@@ -1,0 +1,12 @@
+{
+"things": [
+  {"id": "CakeWithRockCandy_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_CakeWithRockCandyRecipe.png", "name": "Cake With Rock Candy Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/CakeWithRockCandy_Recipe.asset"},
+  {"id": "RockCandy_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_RockCandyRecipe.png", "name": "Rock Candy Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCandy_Recipe.asset"},
+  {"id": "SavoryDough_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_SavoryDoughRecipe.png", "name": "Savory Dough Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SavoryDough_Recipe.asset"},
+  {"id": "SpicyCakeWithPepper_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_SpicyCakeWithPepperRecipe.png", "name": "Spicy Cake With Pepper Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicyCakeWithPepper_Recipe.asset"},
+  {"id": "SpicySauce_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_SpicySauceRecipe.png", "name": "Spicy Sauce Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicySauce_Recipe.asset"},
+  {"id": "SweetCream_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_SweetCreamRecipe.png", "name": "Sweet Cream Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetCream_Recipe.asset"},
+  {"id": "SweetDough_Recipe", "icon": "Assets/Art/UI/InventoryItems/Icon_SweetDoughRecipe.png", "name": "Sweet Dough Recipe", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetDough_Recipe.asset"}
+],
+"made": ["unity", "--type", "ItemRecipeSO", "--fields", "icon=_previewImage"]
+}

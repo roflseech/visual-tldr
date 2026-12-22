@@ -1,0 +1,168 @@
+{
+ "view": "table",
+ "title": "From the first talk to the verdict in 14 steps",
+ "columns": [
+  "Step",
+  "Act",
+  "Where",
+  "What you do",
+  "How you come by it",
+  "What it brings"
+ ],
+ "rows": [
+  {
+   "cells": [
+    1,
+    "**1 Sweet cream**",
+    "beach",
+    "talk to [[BardHare|Maqam]]",
+    "",
+    ""
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step1/S1-Q1-QL1.asset:16-26"
+  },
+  {
+   "cells": [
+    2,
+    "",
+    "beach",
+    "give [[BardHare|Maqam]] [[Seed|Seeds]]",
+    "from the 6 Groens on the hill, one each",
+    "[[SweetCream_Recipe|Recipe: Sweet Cream]]"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step2/S2-Q1-QL1.asset:16-27"
+  },
+  {
+   "cells": [
+    3,
+    "",
+    "beach",
+    "show [[BardHare|Maqam]] [[SweetCream_Dish|Sweet Cream]]",
+    "cook it: 3 seeds",
+    "[[RockCandy_Recipe|Recipe: Rock Candy]], a film: Nar sneezes fire on the cream"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step3/S3-Q1-QL1.asset:16-27"
+  },
+  {
+   "cells": [
+    4,
+    "**2 Spoon and egg**",
+    "farms",
+    "talk to [[Ayud|Ayud]]",
+    "",
+    "a film: the slimes attack"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline2/Quest1/Step1/S1-Q1-QL2.asset:15-23"
+  },
+  {
+   "cells": [
+    5,
+    "",
+    "farms",
+    "show [[Ayud|Ayud]] [[SpecialSpoon|Special Spoon]]",
+    "from the second or third Gluecose you beat",
+    ""
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline2/Quest1/Step2/S2-Q1-QL2.asset:16-27"
+  },
+  {
+   "cells": [
+    6,
+    "",
+    "farms",
+    "talk to [[Terra|Terra]]",
+    "",
+    ""
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline2/Quest2/Step1/S1-Q2-QL2.asset:16-26"
+  },
+  {
+   "cells": [
+    7,
+    "",
+    "farms",
+    "show [[Terra|Terra]] [[RockCritterEgg|Rock critter's egg]]",
+    "from any Klipper, at the farms or in the cave",
+    "[[SavoryDough_Recipe|Recipe: Salty dough]]"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline2/Quest2/Step2/S2-Q2-QL2.asset:16-27"
+  },
+  {
+   "cells": [
+    8,
+    "**3 Into town**",
+    "market",
+    "talk to [[BardHare|Maqam]]",
+    "",
+    "a film: a tour of the town"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline3/Quest1/Step1/S1-Q1-QL3.asset:16-26"
+  },
+  {
+   "cells": [
+    9,
+    "**4 Pepper and gold**",
+    "market",
+    "talk to [[Felfel|Felfel]]",
+    "",
+    ""
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step1/S1-Q1-QL4.asset:15-23"
+  },
+  {
+   "cells": [
+    10,
+    "",
+    "forest",
+    "talk to [[Cerise|Cerise]]",
+    "",
+    ""
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step2/S2-Q1-QL4.asset:15-23"
+  },
+  {
+   "cells": [
+    11,
+    "",
+    "forest",
+    "give [[Cerise|Cerise]] [[RockCandy_Dish|Rock Candy]]",
+    "cook it: a sweet cream and the chick",
+    "4 × [[Pepper|Pepper]], [[SweetDough_Recipe|Recipe: Sweet Dough]]"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step3/S3-Q1-QL4.asset:16-28"
+  },
+  {
+   "cells": [
+    12,
+    "",
+    "market",
+    "give [[Felfel|Felfel]] [[Pepper|Pepper]]",
+    "from Cerise, four for a rock candy",
+    "[[SpicySauce_Recipe|Recipe: Spicy Sauce]]"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step4/S4-Q1-QL4.asset:16-27"
+  },
+  {
+   "cells": [
+    13,
+    "**5 Two cakes**",
+    "market",
+    "talk to [[BardHare|Maqam]]",
+    "",
+    "[[CakeWithRockCandy_Recipe|Recipe: Cake With Rock Candy]], [[SpicyCakeWithPepper_Recipe|Recipe: Savory Cake with pepper]]"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline5/Quest1/Step1/S1-Q1-QL5.asset:16-26"
+  },
+  {
+   "cells": [
+    14,
+    "**6 One bite**",
+    "upper town",
+    "give [[LegendaryChef|Chef Comb]] one of the two cakes",
+    "cook one of them",
+    "a film: the verdict"
+   ],
+   "code": "Assets/ScriptableObjects/Quests/Questline6/Quest1/Step1/S1-Q1-QL6.asset:16-27"
+  }
+ ]
+}

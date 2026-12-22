@@ -1,0 +1,351 @@
+{
+ "title": "Why nobody could just restore a backup",
+ "subtitle": "GitLab.com, January 31, 2017 · from [GitLab's own postmortem](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/) · times in UTC, ± marks the rough ones",
+ "summary": "**What happened.** Under heavy load, the standby server of GitLab.com's database fell so far behind that it had to be emptied and filled again by hand. During this repair a command meant for the standby ran on the live server, and the site went offline.\n\n**Why no backup helped.** The standby had just been emptied. The storage for the daily backups was empty too, and nobody had known. Disk snapshots were not switched on for the database servers. What was left was a copy almost 24 hours old.\n\n**What helped was luck.** Six hours earlier somebody had taken one more copy by hand, to test something else. It became the new database.",
+ "tiles": [
+  {
+   "value": "≈ 300 GB",
+   "label": "gone before the command was stopped"
+  },
+  {
+   "value": "≈ 18 hours",
+   "label": "offline"
+  },
+  {
+   "value": "≈ 6 hours",
+   "label": "of changes lost for good"
+  },
+  {
+   "value": "1 of 4",
+   "label": "procedures had a copy to offer, almost a day old"
+  }
+ ],
+ "sets": {
+  "copies": "copies.json",
+  "chain": "chain.json",
+  "words": "words.json"
+ },
+ "chapters": [
+  {
+   "title": "Five ways back",
+   "text": "Four of them were planned, one existed by chance.",
+   "views": [
+    {
+     "view": "custom",
+     "title": "What was there to restore from",
+     "of": "copies",
+     "script": [
+      "night.js",
+      "ways-back.js"
+     ],
+     "text": "The lights of the city are the site. Left of the red line lie the hours before the accident, to scale: the further away a copy, the more work is lost with it. Click a line to read more.",
+     "data": [
+      {
+       "id": "standby",
+       "note": "follows the live one, to take over if it fails",
+       "found": "Just emptied",
+       "why": "It had fallen too far behind. Filling it again starts with emptying it.",
+       "status": "gone"
+      },
+      {
+       "id": "dump",
+       "note": "every 24 hours, the standard way to restore",
+       "found": "The storage was empty",
+       "why": "The job kept failing, and the mails about it were rejected.",
+       "status": "gone"
+      },
+      {
+       "id": "azure",
+       "note": "every 24 hours, for some servers",
+       "found": "Not switched on for databases",
+       "why": "The other ways back were assumed to be enough.",
+       "status": "gone"
+      },
+      {
+       "id": "daily",
+       "note": "every 24 hours, at 01:00",
+       "found": "There, but almost a day old",
+       "why": "The best that the four plans had to offer.",
+       "without": {
+        "found": "Then this is the best copy",
+        "why": "Almost a day of work is gone.",
+        "status": "good"
+       },
+       "status": "old"
+      },
+      {
+       "id": "byhand",
+       "note": "for a test of something else",
+       "found": "There, by luck",
+       "why": "Copied back from slow disks, in around 18 hours.",
+       "without": {
+        "found": "Not there",
+        "why": "It was no part of any plan.",
+        "status": "gone"
+       },
+       "status": "good"
+      }
+     ],
+     "note": "The postmortem names two ends for the lost hours, 23:30 in one place and 00:00 in another. This page uses 23:30, the time that its timeline gives for the accident."
+    }
+   ]
+  },
+  {
+   "title": "Six reasonable steps",
+   "text": "With what they saw that evening, each step was a sensible one. Follow the arrows: the repair went back and forth between two servers, and the last command landed on the wrong one.",
+   "views": [
+    {
+     "view": "custom",
+     "title": "One evening on two servers",
+     "of": "words",
+     "script": [
+      "night.js",
+      "two-servers.js"
+     ],
+     "text": "Above: what they saw. In the middle: what they did, and where. Below: what was behind it. To talk it through with others, hide the lowest row and open it step by step.",
+     "data": [
+      {
+       "time": "± 19:00",
+       "title": "Too much load",
+       "saw": "Many users can't post comments. It looks like spam.",
+       "on": "live",
+       "did": "Bring the load down. It takes hours.",
+       "behind": "A job was also deleting an employee's account and data. A troll had reported the account, and it was marked for removal by accident.",
+       "later": true
+      },
+      {
+       "time": "± 23:00",
+       "title": "The standby falls behind",
+       "saw": "It can't follow the live server any more.",
+       "on": "standby",
+       "did": "Empty it and copy everything over again, by hand.",
+       "behind": "The live server had already removed the part of its journal (WAL) that the standby still needed. No archive of it was kept."
+      },
+      {
+       "title": "The copy tool hangs",
+       "saw": "It says nothing useful. After a few tries: too few connections for copying.",
+       "on": "live",
+       "did": "Raise the limit from 3 to 32.",
+       "behind": "The tool is pg_basebackup. The limit, max_wal_senders, was still at its default."
+      },
+      {
+       "title": "The live server won't start",
+       "saw": "PostgreSQL refuses the new settings: too many semaphores.",
+       "on": "live",
+       "did": "Lower another limit from 8000 to 2000. It starts.",
+       "behind": "8000 for max_connections was far too high. It had been set almost a year before and had done no harm until then."
+      },
+      {
+       "title": "The tool still hangs",
+       "saw": "Still no copying, and still no word about the reason.",
+       "on": "standby",
+       "did": "Watch it with strace. It is waiting, but for what?",
+       "behind": "Waiting is normal. The tool keeps silent until the live server starts to send. Neither the team's instructions nor the manual made that clear.",
+       "later": true
+      },
+      {
+       "time": "± 23:30",
+       "title": "One more try",
+       "saw": "Did earlier tries leave files behind? The folder on the standby has to be empty.",
+       "on": "live",
+       "meant": "meant to run here",
+       "did": "Empty the folder. Around 300 GB are gone.",
+       "behind": "The two servers are called db1 and db2. A prompt that shows more clearly which one you are on was put on the list afterwards."
+      }
+     ],
+     "ids": [
+      "pg_basebackup",
+      "wal",
+      "max_wal_senders",
+      "max_connections",
+      "strace"
+     ],
+     "note": "Where the second and the last step ran is said outright in the postmortem; for the others it follows from what they changed or started."
+    }
+   ]
+  },
+  {
+   "title": "The silent backup",
+   "text": "The daily backup had been failing, and nobody knew. No single part did anything absurd. Each one passed the problem on, and the last one dropped it.",
+   "views": [
+    {
+     "view": "diagram",
+     "title": "Every 24 hours, two dead ends",
+     "direction": "right",
+     "text": "No backup arrived, and no word about it either. Click a box to read more.",
+     "nodes": [
+      "job",
+      "ask",
+      "old",
+      "err",
+      "s3",
+      "mail",
+      "rej",
+      "team"
+     ],
+     "show": "says",
+     "edges": [
+      [
+       "job",
+       "ask"
+      ],
+      [
+       "ask",
+       "old"
+      ],
+      [
+       "old",
+       "err"
+      ],
+      {
+       "from": "err",
+       "to": "s3",
+       "dash": true
+      },
+      [
+       "err",
+       "mail"
+      ],
+      [
+       "mail",
+       "rej"
+      ],
+      {
+       "from": "rej",
+       "to": "team",
+       "dash": true
+      }
+     ],
+     "note": "For how long this had been going on, the postmortem does not say."
+    }
+   ]
+  },
+  {
+   "title": "The long way back",
+   "text": "A copy is only half of a backup. The other half is the way back.",
+   "views": [
+    {
+     "view": "steps",
+     "title": "What had to happen first",
+     "width": "half",
+     "steps": [
+      {
+       "title": "Choose the younger copy",
+       "text": "The one from ± 17:20. With the other one almost 24 hours of data would have been lost."
+      },
+      {
+       "title": "Bring the copy over",
+       "text": "It lay on staging, whose cheap network disks let through only around 60 Mbps. There was no way to move them to faster ones. This alone took around 18 hours."
+      },
+      {
+       "title": "Put the webhooks back",
+       "text": "Copies for staging lose them on purpose, so that none is triggered by accident. They came from a second database, made from the same snapshot."
+      },
+      {
+       "title": "Skip 100,000 numbers",
+       "text": "All counters were moved on, so that no number from before the accident is given out twice."
+      },
+      {
+       "title": "Open again, bit by bit",
+       "text": "The database was back at 17:00 on February 1, everything else at ± 18:00."
+      }
+     ]
+    },
+    {
+     "view": "curve",
+     "title": "How long would yours take?",
+     "width": "half",
+     "unit": "h",
+     "y": "Hours to copy",
+     "text": "Set the size of your database. The dot is that night: around 60 Mbps, around 18 hours.",
+     "x": {
+      "id": "speed",
+      "name": "Speed in Mbps",
+      "from": 20,
+      "to": 500,
+      "step": 5
+     },
+     "params": {
+      "size": {
+       "value": 490,
+       "from": 10,
+       "to": 3000,
+       "step": 10,
+       "name": "Size in GB"
+      }
+     },
+     "lines": [
+      {
+       "id": "time",
+       "name": "Hours to copy",
+       "formula": "size * 8000 / speed / 3600"
+      }
+     ],
+     "formulas": false,
+     "points": [
+      {
+       "x": 60,
+       "y": 18,
+       "name": "GitLab: around 18 hours"
+      }
+     ],
+     "note": "The size is worked out from the other two numbers, it does not stand in the source.",
+     "height": 330
+    }
+   ]
+  },
+  {
+   "title": "What would have caught it",
+   "text": "GitLab decided against locking dangerous commands away: a safer `rm` does not help against a broken disk. The aim is a system in which a mistake is quickly undone.",
+   "views": [
+    {
+     "view": "table",
+     "title": "Seven gaps, and a question for each",
+     "columns": [
+      "What let it happen",
+      "On GitLab's list afterwards",
+      "Ask your own team"
+     ],
+     "rows": [
+      [
+       "**No regular test.** Trying the backup out was nobody's task.",
+       "An owner for the safety of the data; automatic tests that restore a backup",
+       "When did we last restore a backup, and who did it?"
+      ],
+      [
+       "**A silent failure.** The daily backup broke, and nobody heard of it.",
+       "Monitoring for backups, with a public dashboard",
+       "Who would notice that last night's backup is missing, and how soon?"
+      ],
+      [
+       "**Too old.** The newest planned copy was almost a day old.",
+       "A snapshot every hour, in place within ten days",
+       "How many hours of work may we lose? Is our newest copy younger than that?"
+      ],
+      [
+       "**Switched off.** There were no disk snapshots of the database servers.",
+       "Switching them on, still being looked into",
+       "Which servers have no snapshots, and who decided that?"
+      ],
+      [
+       "**By hand.** A standby was rebuilt manually, without clear instructions.",
+       "Better instructions for replication",
+       "Could somebody who has never done it rebuild ours from the instructions?"
+      ],
+      [
+       "**Easy to mix up.** It was not plain enough which server one was on.",
+       "A prompt that tells servers and environments apart",
+       "Does the prompt of our live server look different from all the others?"
+      ],
+      [
+       "**A slow way back.** The only good copy lay on slow disks.",
+       "Moving staging to another environment",
+       "How long does it take to copy our database back?"
+      ]
+     ],
+     "note": "The first two columns sum up the postmortem. The questions are not in it."
+    }
+   ]
+  }
+ ]
+}

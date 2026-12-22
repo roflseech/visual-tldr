@@ -1,0 +1,12 @@
+{
+"things": [
+  {"id": "PhoenixChick", "bag": 1},
+  {"id": "Seed", "bag": 20},
+  {"id": "SlimeCritterEgg", "bag": 20},
+  {"id": "GoldenEgg", "bag": 20},
+  {"id": "RockCritterEgg", "bag": 20},
+  {"id": "SpecialSpoon", "bag": 1}
+],
+"fields": {"bag": {"label": "Bag"}},
+"made": ["unity", "--type", "InventorySO", "--rows", "_defaultItems", "--skip", "Inventory_Test", "--fields", "id=_item,bag=Amount"]
+}

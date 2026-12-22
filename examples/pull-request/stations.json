@@ -1,0 +1,166 @@
+{
+ "fields": {
+  "words": {
+   "label": "In the code"
+  }
+ },
+ "kinds": {
+  "new": {
+   "label": "One of the four points of this change",
+   "color": "orange"
+  },
+  "changed": {
+   "label": "Also changed",
+   "color": "blue"
+  },
+  "same": {
+   "label": "As before",
+   "color": "gray"
+  }
+ },
+ "linkKinds": {
+  "station": {
+   "label": "Belongs to the step",
+   "back": "What is different",
+   "field": "station"
+  },
+  "about": {
+   "label": "Is about",
+   "back": "What is different",
+   "field": "about"
+  }
+ },
+ "things": [
+  {
+   "id": "genuine",
+   "name": "Is the pass genuine?",
+   "kind": "new",
+   "text": "The operator's function `trustedIssuers` says whether the server knows this company's login server, and where that publishes its keys. One of these keys must fit the signature of the pass. **New:** loaded keys are kept apart by name and address, so two companies can't end up with each other's keys.",
+   "words": "issuer or IdP (the login server), JWKS (its list of public keys), kid (the name of a key)",
+   "code": [
+    "src/ema/validators.ts:95-132",
+    "src/ema/jwks.ts:46-102",
+    "src/oauth-provider.ts:4797-4829"
+   ]
+  },
+  {
+   "id": "valid",
+   "name": "Is it for this server, and still valid?",
+   "kind": "changed",
+   "text": "The pass must be made for this server and for the app that brings it, must not live longer than allowed, and must not have expired. Clocks differ, so there is one minute of grace. **New:** a pass signed in this server's own name is refused.",
+   "words": "aud, client_id, iat, exp, clockSkewSeconds (the grace)",
+   "code": "src/ema/validators.ts:212-291"
+  },
+  {
+   "id": "api",
+   "name": "Which API is it for?",
+   "kind": "new",
+   "text": "One server can guard several APIs, and a token opens exactly one of them. **New:** if the app's request doesn't name it, the pass does.",
+   "words": "resource",
+   "code": [
+    "src/oauth-provider.ts:4842-4856",
+    "src/ema/validators.ts:306-324"
+   ]
+  },
+  {
+   "id": "permissions",
+   "name": "Which permissions?",
+   "kind": "new",
+   "text": "What the app asks for is cut down to what the pass allows. **New:** and to what the server offers at all, if the operator has listed that. If nothing is left of what was asked for, the request is refused before the pass counts as used.",
+   "words": "scope, scopesSupported",
+   "code": [
+    "src/oauth-provider.ts:4681-4691",
+    "src/oauth-provider.ts:5925-5928"
+   ]
+  },
+  {
+   "id": "once",
+   "name": "Was it used before?",
+   "kind": "changed",
+   "text": "A pass is meant to work once. Its number is remembered until nobody could use it any more, which is now one minute longer than before. **New:** the operator can bring a store for that.",
+   "words": "jti (the number of the pass), replay marker",
+   "code": [
+    "src/oauth-provider.ts:4697-4705",
+    "src/oauth-provider.ts:2114-2124",
+    "src/ema/jti.ts:24-40"
+   ]
+  },
+  {
+   "id": "who",
+   "name": "Who is it here?",
+   "kind": "same",
+   "text": "The operator's function `mapClaims` turns the employee into a user of this server and hands out the permissions, or says no.",
+   "words": "mapClaims, claims (the fields of the pass)",
+   "code": "src/oauth-provider.ts:4707-4721"
+  },
+  {
+   "id": "store",
+   "name": "Token is made and stored",
+   "kind": "changed",
+   "text": "The permissions that `mapClaims` handed out are cut in the same way once more. Then the token is stored, with an entry for the login that it belongs to. **New:** this also works in the minute after the pass has expired.",
+   "words": "grant (the entry for one login), KV (Cloudflare's key-value store)",
+   "code": [
+    "src/oauth-provider.ts:4727-4749",
+    "src/oauth-provider.ts:4886-4915"
+   ]
+  },
+  {
+   "id": "tell",
+   "name": "The operator is told",
+   "kind": "new",
+   "text": "**New:** the operator's function `onTokenIssued` hears who got which token, before the app gets it. If the function fails, the app gets no token.",
+   "words": "onTokenIssued, grantId",
+   "code": "src/oauth-provider.ts:4754-4786"
+  },
+  {
+   "id": "company",
+   "name": "Company's login server",
+   "icon": "🏢",
+   "text": "Where the employees of one company sign in. It signs the passes, and it publishes the keys with which anybody can check that signature.",
+   "words": "IdP (identity provider), issuer"
+  },
+  {
+   "id": "app",
+   "name": "App, such as Claude",
+   "icon": "💬",
+   "text": "Wants to use an API for the employee. It gets the pass from the company's login server and brings it here.",
+   "words": "client"
+  },
+  {
+   "id": "pass",
+   "name": "The pass",
+   "icon": "🎫",
+   "text": "A small signed document, good for a few minutes and for one use. The company's login server makes it for one employee, one app and one server.",
+   "words": "ID-JAG (Identity Assertion JWT Authorization Grant), assertion",
+   "code": "src/ema/types.ts:15-80"
+  },
+  {
+   "id": "f-trusted",
+   "name": "trustedIssuers",
+   "kind": "same",
+   "text": "Required. Gets the name of a login server and answers whether this server knows it, and where its keys are.",
+   "code": "src/ema/types.ts:85-108"
+  },
+  {
+   "id": "f-replay",
+   "name": "replayStore",
+   "kind": "changed",
+   "text": "New and optional. Remembers used passes in a place of the operator's choice instead of Cloudflare's KV.",
+   "code": "src/ema/types.ts:244-258"
+  },
+  {
+   "id": "f-map",
+   "name": "mapClaims",
+   "kind": "same",
+   "text": "Required. Turns the employee into a user of this server and hands out the permissions, or says no.",
+   "code": "src/ema/types.ts:113-190"
+  },
+  {
+   "id": "f-told",
+   "name": "onTokenIssued",
+   "kind": "new",
+   "text": "New and optional. Hears who got which token, before the app gets it.",
+   "code": "src/ema/types.ts:192-224"
+  }
+ ]
+}

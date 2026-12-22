@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, python: '3.9'}  # newer Ubuntu machines don't offer Python 3.9
+          - {os: windows-latest, python: '3.9'}
+          - {os: macos-latest, python: '3.9'}
+          - {os: ubuntu-latest, python: '3.x'}
+          - {os: windows-latest, python: '3.x'}
+          - {os: macos-latest, python: '3.x'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python tests/run.py

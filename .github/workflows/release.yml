@@ -1,0 +1,25 @@
+# A tag such as v1.0.0 becomes a release, with the skill as a ZIP that can be uploaded to claude.ai.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag, the manifest and the list of changes name the same version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "\"version\": \"$version\"" plugin.json
+          sed -n "/^## $version/,/^## /{/^## /!p;}" CHANGELOG.md > notes.md
+          test -s notes.md
+      - run: git archive --format=zip --prefix=visual-tldr/ -o visual-tldr.zip HEAD:skills/visual-tldr
+      - run: gh release create "$GITHUB_REF_NAME" visual-tldr.zip --title "$GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

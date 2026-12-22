@@ -1,0 +1,35 @@
+{
+ "view": "chart",
+ "title": "What a new game starts with, and what it takes",
+ "width": "half",
+ "type": "bar",
+ "x": [
+  "Seeds",
+  "Slime critter's egg",
+  "Golden Egg",
+  "Rock critter's egg"
+ ],
+ "series": [
+  {
+   "name": "in the bag of a new game",
+   "values": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "color": "gray"
+  },
+  {
+   "name": "used up on the way to the winning cake",
+   "values": [
+    13,
+    0,
+    1,
+    0
+   ],
+   "color": "green"
+  }
+ ],
+ "text": "Only the pepper is missing in this bag, so nobody has to fight for anything."
+}

@@ -1,0 +1,37 @@
+{
+ "view": "matrix",
+ "title": "What the judge makes of your answer",
+ "width": "half",
+ "rows": [
+  "only the sweet cake",
+  "only the savoury cake",
+  "both cakes"
+ ],
+ "columns": [
+  "“A spicy flavour”",
+  "“A sweet delight”"
+ ],
+ "values": [
+  [
+   "wins",
+   "asks where it is"
+  ],
+  [
+   "asks where it is",
+   "loses"
+  ],
+  [
+   "wins",
+   "loses"
+  ]
+ ],
+ "scale": "words",
+ "colors": {
+  "wins": "green",
+  "loses": "red",
+  "asks where it is": "yellow"
+ },
+ "text": "The honest answer never works: say “sweet” with the sweet cake in the bag, and he asks for the other one.",
+ "rowLabel": "in the bag",
+ "columnLabel": "you say"
+}

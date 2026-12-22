@@ -1,0 +1,200 @@
+{
+ "fields": {
+  "name": {
+   "label": "The case"
+  },
+  "step": {
+   "label": "Step",
+   "text": "the number in the picture above"
+  },
+  "before": {
+   "label": "Until now"
+  },
+  "now": {
+   "label": "With this change"
+  },
+  "part": false
+ },
+ "things": [
+  {
+   "id": "d-keys",
+   "name": "Two companies name the same login server, but different addresses for its keys",
+   "kind": "new",
+   "part": "The points of this change",
+   "step": 1,
+   "station": "genuine",
+   "about": [
+    "company",
+    "f-trusted"
+   ],
+   "before": "Both got the same keys: those that were loaded first",
+   "now": "Each has its own",
+   "code": "src/ema/jwks.ts:53-57"
+  },
+  {
+   "id": "d-api",
+   "name": "The pass names the API, the app's request does not",
+   "kind": "new",
+   "part": "The points of this change",
+   "step": 3,
+   "station": "api",
+   "about": [
+    "app",
+    "pass"
+   ],
+   "before": "Refused, unless it was the server's default API",
+   "now": "Token for the API that the pass names",
+   "code": "src/oauth-provider.ts:4842-4856"
+  },
+  {
+   "id": "d-cap",
+   "name": "The operator's function hands out a permission that the server does not offer",
+   "kind": "new",
+   "part": "The points of this change",
+   "step": 4,
+   "station": "permissions",
+   "about": "f-map",
+   "before": "Granted, unless the list of permissions in the pass left it out",
+   "now": "Left out, if the operator has listed what the server offers (scopesSupported)",
+   "code": [
+    "src/oauth-provider.ts:4886-4888",
+    "src/oauth-provider.ts:5925-5928"
+   ]
+  },
+  {
+   "id": "d-hook",
+   "name": "The operator wants to log what was handed out, or to take it back later",
+   "kind": "new",
+   "part": "The points of this change",
+   "step": 8,
+   "station": "tell",
+   "about": "f-told",
+   "before": "Had to look the login up afterwards, because mapClaims runs before it is stored",
+   "now": "onTokenIssued gets its id, with user, app, API and permissions",
+   "code": "src/oauth-provider.ts:4754-4766"
+  },
+  {
+   "id": "d-rotate",
+   "name": "A login server replaces a key but not the key's name",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 1,
+   "station": "genuine",
+   "about": "company",
+   "before": "Its passes were refused until the loaded keys ran out, by default after 5 minutes",
+   "now": "The keys are loaded again, past Cloudflare's cache and at most every 30 seconds",
+   "code": [
+    "src/oauth-provider.ts:4819-4828",
+    "src/ema/jwks.ts:71-79"
+   ]
+  },
+  {
+   "id": "d-algs",
+   "name": "Ways to sign a pass",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 1,
+   "station": "genuine",
+   "about": [
+    "company",
+    "pass"
+   ],
+   "before": "2 (RS256, ES256)",
+   "now": "9, three of them made to withstand quantum computers. Only RS256 works unless the operator allows more",
+   "code": [
+    "src/ema/constants.ts:65-73",
+    "src/ema/validators.ts:126-129"
+   ]
+  },
+  {
+   "id": "d-self",
+   "name": "A pass is signed in this server's own name",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 2,
+   "station": "valid",
+   "about": "pass",
+   "before": "Accepted, if the operator trusted that name",
+   "now": "Refused",
+   "code": "src/ema/validators.ts:259-263"
+  },
+  {
+   "id": "d-fields",
+   "name": "An optional field of the pass has the wrong type, such as a number for the tenant",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 2,
+   "station": [
+    "valid",
+    "who"
+   ],
+   "about": [
+    "pass",
+    "f-map"
+   ],
+   "before": "Reached mapClaims as it was",
+   "now": "Is removed before mapClaims sees it; only the log says so",
+   "code": [
+    "src/ema/validators.ts:326-330",
+    "src/oauth-provider.ts:4672-4679"
+   ]
+  },
+  {
+   "id": "d-list",
+   "name": "The pass lists several APIs",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 3,
+   "station": "api",
+   "about": "pass",
+   "before": "Refused: a list was not understood",
+   "now": "Works if this server has one of them. If it has more, the app must say which",
+   "code": [
+    "src/ema/validators.ts:353-366",
+    "src/oauth-provider.ts:4848-4854"
+   ]
+  },
+  {
+   "id": "d-none",
+   "name": "The app asks for permissions and can have none of them",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 4,
+   "station": "permissions",
+   "about": "app",
+   "before": "A token without them, and the pass was used up",
+   "now": "Refused (invalid_scope), and the pass can be used again",
+   "code": "src/oauth-provider.ts:4685-4691"
+  },
+  {
+   "id": "d-store",
+   "name": "Where used passes are remembered",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 5,
+   "station": "once",
+   "about": "f-replay",
+   "before": "In Cloudflare's key-value store, which can miss two uses at the same moment",
+   "now": "There, or in a store that the operator brings (replayStore)",
+   "code": "src/oauth-provider.ts:2114-2124"
+  },
+  {
+   "id": "d-late",
+   "name": "A pass is first used in the minute after it expired",
+   "kind": "changed",
+   "part": "Also changed",
+   "step": 7,
+   "station": [
+    "store",
+    "once"
+   ],
+   "about": "pass",
+   "before": "Passed the checks, ran mapClaims, and was refused at last",
+   "now": "Gets a token",
+   "code": [
+    "src/ema/validators.ts:518-520",
+    "src/oauth-provider.ts:4701"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+  {"id": "file:hono-base.ts", "text": "The app itself: `get`, `use`, `route`, and `#dispatch`, where every request comes in"},
+  {"id": "file:hono.ts", "text": "Picks the routers for `hono`: RegExpRouter, then TrieRouter"},
+  {"id": "file:preset/quick.ts", "text": "The same for `hono/quick`: LinearRouter, then TrieRouter"},
+  {"id": "file:preset/tiny.ts", "text": "The same for `hono/tiny`: PatternRouter alone"},
+  {"id": "file:utils/url.ts", "text": "Cuts the path out of the URL; reads patterns such as `:id{[0-9]+}` for TrieRouter"},
+  {"id": "file:compose.ts", "text": "Runs the list: one handler after the other, through `next()`"},
+  {"id": "file:router.ts", "text": "What every router must offer, `add` and `match`, and the two kinds of results"},
+  {"id": "file:router/utils.ts", "text": "Takes `/animals/:type?` apart into two routes"},
+  {"id": "file:router/smart-router/router.ts", "text": "Keeps your routes until the first request, then settles on a router"},
+  {"id": "file:router/reg-exp-router/router.ts", "text": "Has a tree for each method; makes the lists and the table of fixed paths"},
+  {"id": "file:router/reg-exp-router/trie.ts", "text": "Cuts a path into letters, parameters and `*`; turns the marks into groups"},
+  {"id": "file:router/reg-exp-router/node.ts", "text": "The tree: refuses what does not fit, and writes the expression"},
+  {"id": "file:router/reg-exp-router/matcher.ts", "text": "The look-up: 16 lines that run for every request"},
+  {"id": "file:router/reg-exp-router/prepared-router.ts", "text": "RegExpRouter with tables that were made beforehand"},
+  {"id": "file:router/trie-router/router.ts", "text": "Passes routes and requests on to the tree"},
+  {"id": "file:router/trie-router/node.ts", "text": "The tree of path parts, and the walk through it"},
+  {"id": "file:router/linear-router/router.ts", "text": "Compares the path with one route after the other"},
+  {"id": "file:router/pattern-router/router.ts", "text": "One expression for each route"}
+]

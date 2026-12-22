@@ -1,0 +1,12 @@
+[
+ {"id": "part:core", "kind": "part", "package": "ripgrep", "called": "the program rg", "code": ["crates/core/main.rs:77-101", "crates/core/main.rs:164-241"]},
+ {"id": "part:ignore", "kind": "part", "package": "ignore", "called": "ignore", "code": ["crates/ignore/src/walk.rs:461-510", "crates/ignore/src/walk.rs:1813-1903"]},
+ {"id": "part:searcher", "kind": "part", "package": "grep-searcher", "called": "grep::searcher", "code": ["crates/searcher/src/searcher/mod.rs:651-672", "crates/searcher/src/searcher/core.rs:463-506"]},
+ {"id": "part:regex", "kind": "part", "package": "grep-regex", "called": "grep::regex", "code": ["crates/regex/src/matcher.rs:49-85", "crates/regex/src/matcher.rs:409-507"]},
+ {"id": "part:printer", "kind": "part", "package": "grep-printer", "called": "grep::printer", "code": ["crates/printer/src/lib.rs:1-21", "crates/printer/src/standard.rs:772-800"]},
+ {"id": "part:matcher", "kind": "contract", "package": "grep-matcher", "called": "grep::matcher", "code": ["crates/matcher/src/lib.rs:535-583"]},
+ {"id": "part:globset", "kind": "help", "package": "globset", "called": "globset", "code": ["crates/globset/src/lib.rs:479-584"]},
+ {"id": "part:pcre2", "kind": "help", "package": "grep-pcre2", "called": "grep::pcre2", "code": ["crates/pcre2/src/matcher.rs:315-330"]},
+ {"id": "part:cli", "kind": "help", "package": "grep-cli", "called": "grep::cli", "code": ["crates/cli/src/lib.rs:170-250", "crates/cli/src/decompress.rs:596-645"]},
+ {"id": "part:grep", "kind": "help", "package": "grep", "called": "grep", "code": ["crates/grep/src/lib.rs:1-21", "crates/grep/examples/simplegrep.rs:32-69"]}
+]

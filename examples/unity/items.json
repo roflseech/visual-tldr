@@ -1,0 +1,29 @@
+{
+"things": [
+  {"id": "CakeWithRockCandy_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_CakeWithRockCandyDish.png", "heals": 100, "group": "QuestItems", "name": "Cake With Rock Candy Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/CakeWithRockCandy_Dish.asset"},
+  {"id": "GoldenEgg", "icon": "Assets/Art/UI/InventoryItems/Icon_GoldenEgg.png", "heals": 2, "group": "QuestItems", "name": "Golden Egg", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/GoldenEgg.asset"},
+  {"id": "Onion", "icon": "Assets/Art/UI/InventoryItems/Icon_Onion.png", "heals": 2, "group": "QuestItems", "name": "Onion", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Onion.asset"},
+  {"id": "Pepper", "icon": "Assets/Art/UI/InventoryItems/Icon_Pepper.png", "heals": 2, "group": "QuestItems", "name": "Pepper", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Pepper.asset"},
+  {"id": "PhoenixChick", "icon": "Assets/Art/UI/InventoryItems/Icon_PhoenixChick.png", "group": "QuestItems", "name": "Phoenix Chick", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/PhoenixChick.asset"},
+  {"id": "RockCandy_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_RockCandyDish.png", "heals": 10, "group": "QuestItems", "name": "Rock Candy Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCandy_Dish.asset"},
+  {"id": "RockCritterEgg", "icon": "Assets/Art/UI/InventoryItems/Icon_RockCritterEgg.png", "heals": 4, "group": "QuestItems", "name": "Rock Critter Egg", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCritterEgg.asset"},
+  {"id": "SavoryDough_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_SavoryDoughDish.png", "heals": 20, "group": "QuestItems", "name": "Savory Dough Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SavoryDough_Dish.asset"},
+  {"id": "Seed", "icon": "Assets/Art/UI/InventoryItems/Icon_Seed.png", "heals": 1, "group": "QuestItems", "name": "Seed", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Seed.asset"},
+  {"id": "SpecialSpoon", "icon": "Assets/Art/UI/InventoryItems/Icon_Fork.png", "group": "QuestItems", "name": "Special Spoon", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpecialSpoon.asset"},
+  {"id": "SpicyCakeWithPepper_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_SpicyCakeWithPepperDish.png", "heals": 100, "group": "QuestItems", "name": "Spicy Cake With Pepper Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicyCakeWithPepper_Dish.asset"},
+  {"id": "SpicySauce_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_SpicySauceDish.png", "heals": 20, "group": "QuestItems", "name": "Spicy Sauce Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicySauce_Dish.asset"},
+  {"id": "SweetCream_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_SweetCreamDish.png", "heals": 20, "group": "QuestItems", "name": "Sweet Cream Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetCream_Dish.asset"},
+  {"id": "SweetDough_Dish", "icon": "Assets/Art/UI/InventoryItems/Icon_SweetDoughDish.png", "heals": 15, "group": "QuestItems", "name": "Sweet Dough Dish", "asset": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetDough_Dish.asset"},
+  {"id": "Ginger", "icon": "Assets/Art/UI/InventoryItems/Icon_Ginger.png", "group": "TestItems", "name": "Ginger", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Ginger.asset"},
+  {"id": "Hammer", "icon": "Assets/Art/UI/InventoryItems/Icon_Hammer.png", "group": "TestItems", "name": "Hammer", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Hammer.asset"},
+  {"id": "Knife", "icon": "Assets/Art/UI/InventoryItems/Icon_Knife.png", "group": "TestItems", "name": "Knife", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Knife.asset"},
+  {"id": "Lemon", "icon": "Assets/Art/UI/InventoryItems/Icon_Lemon.png", "group": "TestItems", "name": "Lemon", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lemon.asset"},
+  {"id": "Lemonade", "group": "TestItems", "name": "Lemonade", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lemonade.asset"},
+  {"id": "Lobster", "icon": "Assets/Art/UI/InventoryItems/Icon_Lobster.png", "group": "TestItems", "name": "Lobster", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lobster.asset"},
+  {"id": "LobsterSoup", "icon": "Assets/Art/UI/InventoryItems/Icon_LobsterSoupDish.png", "group": "TestItems", "name": "Lobster Soup", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/LobsterSoup.asset"},
+  {"id": "RecipeForLobsterSoup", "icon": "Assets/Art/UI/InventoryItems/Icon_LobsterSoupDish.png", "group": "TestItems", "name": "Recipe For Lobster Soup", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/RecipeForLobsterSoup.asset"},
+  {"id": "SlimeCritterEgg", "icon": "Assets/Art/UI/InventoryItems/Icon_SlimeCritterEgg.png", "group": "TestItems", "name": "Slime Critter Egg", "asset": "Assets/ScriptableObjects/Inventory/Items/TestItems/SlimeCritterEgg.asset"}
+],
+"fields": {"heals": {"label": "Heals"}},
+"made": ["unity", "--type", "ItemSO", "--fields", "icon=_previewImage,heals=_healthResorationValue?"]
+}

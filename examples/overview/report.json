@@ -1,0 +1,796 @@
+{
+ "title": "How ripgrep is put together",
+ "subtitle": "[BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep/tree/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f), [MIT](https://github.com/BurntSushi/ripgrep/blob/3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f/LICENSE-MIT) or Unlicense",
+ "summary": "ripgrep is one program on top of {{code.libraries}} libraries, all in the same repository. When you type `rg foo`, [[part:core|core]] reads your flags and plugs four of them together: [[part:ignore|ignore]] walks the folders and leaves out what `.gitignore` excludes, [[part:searcher|searcher]] reads every file that is left, [[part:regex|regex]] finds the matches, and [[part:printer|printer]] writes them. **Know this before you change anything:** the searcher knows neither the regex engine nor the printer, only two contracts, the traits [[Matcher]] and [[Sink]]. Engine, searcher and printer meet in one function, `search_path` in `core/search.rs`.",
+ "sets": {
+  "parts": [
+   "code:overview",
+   "words.json"
+  ],
+  "contracts": [
+   {
+    "id": "Matcher",
+    "name": "Matcher",
+    "kind": "contract",
+    "text": "What the searcher asks of a regex engine: where is the next match in this piece of text? `regex` and `pcre2` both fulfil it.",
+    "code": [
+     "crates/matcher/src/lib.rs:535-583",
+     "crates/matcher/src/lib.rs:1125-1130",
+     "crates/regex/src/matcher.rs:409-421",
+     "crates/pcre2/src/matcher.rs:315-330"
+    ]
+   },
+   {
+    "id": "Sink",
+    "name": "Sink",
+    "kind": "contract",
+    "text": "Whom the searcher tells about a matching line. The printers for lines, for counts and for JSON fulfil it.",
+    "code": [
+     "crates/searcher/src/sink.rs:102-128",
+     "crates/printer/src/standard.rs:772-800",
+     "crates/printer/src/summary.rs:639-645",
+     "crates/printer/src/json.rs:763-770"
+    ]
+   }
+  ]
+ },
+ "kinds": {
+  "part": {
+   "label": "At work in every search",
+   "color": "blue"
+  },
+  "contract": {
+   "label": "Contract between them",
+   "color": "orange"
+  },
+  "help": {
+   "label": "Helper, or only on demand",
+   "color": "gray"
+  }
+ },
+ "fields": {
+  "text": {
+   "label": "What it is for"
+  },
+  "package": {
+   "label": "Package"
+  },
+  "called": {
+   "label": "In the code"
+  },
+  "files": {
+   "label": "Files"
+  },
+  "lines": {
+   "label": "Lines"
+  }
+ },
+ "linkKinds": {
+  "uses": {
+   "label": "uses",
+   "back": "is used by"
+  }
+ },
+ "numbers": {
+  "code": "numbers.json"
+ },
+ "script": "numbers.py",
+ "tiles": [
+  [
+   {
+    "count": "parts"
+   },
+   "parts, each a folder in crates/"
+  ],
+  [
+   {
+    "sum": "lines",
+    "of": "parts"
+   },
+   "lines of Rust in them, separate test files aside"
+  ],
+  [
+   "{{code.flags}}",
+   "flags, all described in one file"
+  ],
+  [
+   "{{code.mini}}",
+   "lines make a small grep out of the same parts"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "What rg foo does",
+   "views": [
+    {
+     "view": "custom",
+     "title": "From the command to the coloured line",
+     "text": "Follow the numbers. Click a part, [[Matcher]] or [[Sink]] to read what it is and to open its code.",
+     "script": "flow.js",
+     "data": {
+      "threads": "{{code.threads}}",
+      "buffer": "{{code.buffer}}"
+     }
+    }
+   ]
+  },
+  {
+   "title": "All the parts",
+   "views": [
+    {
+     "view": "diagram",
+     "of": "parts",
+     "ids": [
+      "part:core",
+      "part:ignore",
+      "part:globset",
+      "part:searcher",
+      "part:printer",
+      "part:regex",
+      "part:pcre2",
+      "part:matcher",
+      "part:cli"
+     ],
+     "nodes": [
+      {
+       "id": "part:core"
+      },
+      {
+       "id": "part:printer",
+       "group": "grep"
+      },
+      {
+       "id": "part:searcher",
+       "group": "grep"
+      },
+      {
+       "id": "part:regex",
+       "group": "grep"
+      },
+      {
+       "id": "part:pcre2",
+       "group": "grep"
+      },
+      {
+       "id": "part:matcher",
+       "group": "grep"
+      },
+      {
+       "id": "part:cli",
+       "group": "grep"
+      },
+      {
+       "id": "part:ignore"
+      },
+      {
+       "id": "part:globset"
+      }
+     ],
+     "groups": [
+      {
+       "id": "grep",
+       "name": "bundled by the library grep, so core writes grep::searcher, grep::printer …"
+      }
+     ],
+     "show": [
+      "text"
+     ],
+     "direction": "right",
+     "title": "Who uses whom",
+     "text": "An arrow leads to what a part uses, a thicker one to what it uses in more places. The printer uses the searcher and not the other way round: the searcher tells a [[Sink]], and does not know who that is."
+    },
+    {
+     "view": "table",
+     "of": "parts",
+     "title": "Every part, and where to start reading",
+     "text": "The folder, the package and the name in the code are three names for the same thing.",
+     "columns": [
+      "name",
+      "text",
+      "package",
+      "called",
+      "lines",
+      "code"
+     ],
+     "sort": "-lines",
+     "bars": "lines"
+    }
+   ]
+  },
+  {
+   "title": "Step by step",
+   "text": "The same search again, typed in a terminal, with what is decided on the way.",
+   "views": [
+    {
+     "view": "sequence",
+     "title": "One search, from the first flag to the exit code",
+     "lanes": [
+      "You",
+      "core",
+      "ignore",
+      "searcher",
+      "regex",
+      "printer"
+     ],
+     "arrows": [
+      {
+       "group": "Once, before the first file is opened"
+      },
+      {
+       "from": "You",
+       "to": "core",
+       "text": "`rg foo`",
+       "code": "crates/core/main.rs:43-44"
+      },
+      {
+       "from": "core",
+       "to": "core",
+       "text": "puts the flags of your config file, if you have one, before yours",
+       "code": [
+        "crates/core/flags/parse.rs:92-107",
+        "crates/core/flags/config.rs:16-53"
+       ]
+      },
+      {
+       "from": "core",
+       "to": "core",
+       "text": "takes `foo` as the pattern, and `./` because you named no path",
+       "code": [
+        "crates/core/flags/hiargs.rs:1016-1035",
+        "crates/core/flags/hiargs.rs:1153-1180"
+       ]
+      },
+      {
+       "from": "core",
+       "to": "regex",
+       "text": "build an engine for `foo`: plain text, no special characters",
+       "code": [
+        "crates/core/flags/hiargs.rs:479-532",
+        "crates/regex/src/config.rs:125-142"
+       ]
+      },
+      {
+       "from": "core",
+       "to": "ignore",
+       "text": "walk `./` with as many threads as the CPU offers, at most {{code.threads}}",
+       "code": [
+        "crates/core/main.rs:174-185",
+        "crates/core/flags/hiargs.rs:1366-1369"
+       ]
+      },
+      {
+       "group": "For every folder"
+      },
+      {
+       "from": "ignore",
+       "to": "ignore",
+       "text": "a free thread takes it, from its own pile or from another one's",
+       "code": [
+        "crates/ignore/src/walk.rs:1805-1811",
+        "crates/ignore/src/walk.rs:1740-1758"
+       ]
+      },
+      {
+       "from": "ignore",
+       "to": "ignore",
+       "text": "lists it, and reads the ignore files in it",
+       "code": [
+        "crates/ignore/src/walk.rs:1660-1688",
+        "crates/ignore/src/dir.rs:361-377"
+       ]
+      },
+      {
+       "from": "ignore",
+       "to": "ignore",
+       "text": "drops what the rules exclude, unopened",
+       "code": "crates/ignore/src/walk.rs:1951-1955"
+      },
+      {
+       "group": "For every file that is left, again taken by a free thread"
+      },
+      {
+       "from": "ignore",
+       "to": "core",
+       "text": "here is a file",
+       "code": [
+        "crates/ignore/src/walk.rs:1819-1827",
+        "crates/core/main.rs:187-194"
+       ]
+      },
+      {
+       "from": "core",
+       "to": "searcher",
+       "text": "search this file, ask this engine, tell this printer",
+       "code": "crates/core/search.rs:421-423"
+      },
+      {
+       "from": "searcher",
+       "to": "searcher",
+       "text": "opens it and fills a buffer of {{code.buffer}} KB; a NUL byte means binary, and it stops there",
+       "code": [
+        "crates/searcher/src/searcher/mod.rs:669-671",
+        "crates/searcher/src/line_buffer.rs:434-448"
+       ]
+      },
+      {
+       "from": "searcher",
+       "to": "regex",
+       "text": "where is the next match in the whole buffer?",
+       "code": "crates/searcher/src/searcher/core.rs:475"
+      },
+      {
+       "from": "regex",
+       "to": "searcher",
+       "text": "here",
+       "dash": true,
+       "code": "crates/regex/src/matcher.rs:491-506"
+      },
+      {
+       "from": "searcher",
+       "to": "printer",
+       "text": "this line matched, it is number 12",
+       "code": "crates/searcher/src/searcher/core.rs:509-533"
+      },
+      {
+       "from": "printer",
+       "to": "regex",
+       "text": "where exactly in the line? That part gets a colour",
+       "code": [
+        "crates/printer/src/standard.rs:587-603",
+        "crates/printer/src/standard.rs:717-735"
+       ]
+      },
+      {
+       "from": "core",
+       "to": "You",
+       "text": "all matches of this file, in one go",
+       "code": "crates/core/main.rs:212"
+      },
+      {
+       "group": "At the end"
+      },
+      {
+       "from": "core",
+       "to": "You",
+       "text": "exit code 0 if found, 1 if not, 2 if there was an error",
+       "code": "crates/core/main.rs:94-100"
+      }
+     ],
+     "note": "With `--sort path` a single thread does all of this, so that the order is always the same. Memory maps play no part here: `rg` only tries them if you name the files themselves, ten at most, or with `--mmap`."
+    }
+   ]
+  },
+  {
+   "title": "Where it all meets",
+   "views": [
+    {
+     "view": "code",
+     "title": "One function brings them together",
+     "text": "It takes any engine, the searcher and one of three printers.",
+     "code": "crates/core/search.rs:412-428",
+     "width": "half",
+     "lines": [
+      [
+       415,
+       "any engine that fulfils the contract `Matcher`: Rust's regex library, or PCRE2 with `-P`"
+      ],
+      [
+       422,
+       "the printer hands out a `Sink`, somebody who can be told about matching lines"
+      ],
+      [
+       423,
+       "the whole search: read this file, ask this engine, tell this sink"
+      ]
+     ]
+    },
+    {
+     "view": "code",
+     "title": "The search does not go line by line",
+     "text": "The engine runs over the whole buffer. Only when there is a match does the searcher look for the line around it, in `find_by_line_fast`.",
+     "code": "crates/searcher/src/searcher/core.rs:470-483",
+     "width": "half",
+     "lines": [
+      [
+       475,
+       "all that is left of the buffer at once"
+      ],
+      [
+       479,
+       "a match: only now it looks for the start and the end of its line"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Why a file is skipped",
+   "views": [
+    {
+     "view": "table",
+     "title": "What rg asks before it searches a file, in this order",
+     "text": "Folders are asked too, and one that is left out is never entered. `rg --debug foo` tells which one it was.",
+     "columns": [
+      "The question",
+      "It is left out if",
+      "To search it anyway"
+     ],
+     "rows": [
+      {
+       "cells": [
+        "Did you name it yourself?",
+        "**never:** `rg foo notes.log` searches this file, whatever the rest says. What your shell puts in for a `*` counts as named, too",
+        "no need to"
+       ],
+       "code": [
+        "crates/core/haystack.rs:121-139",
+        "crates/ignore/src/walk.rs:1819-1827"
+       ]
+      },
+      {
+       "cells": [
+        "Does it fit your globs?",
+        "`-G '*.log'` names it (short for `-g '!*.log'`), or you only asked for others with `-g '*.rs'`",
+        "your globs beat all that follows"
+       ],
+       "code": [
+        "crates/ignore/src/dir.rs:553-566",
+        "crates/ignore/src/overrides.rs:105-109",
+        "crates/core/flags/defs.rs:2703-2712"
+       ]
+      },
+      {
+       "cells": [
+        "Is it in an ignore file?",
+        "it is listed in `.rgignore`, `.ignore`, `.gitignore`, `.git/info/exclude` or your global gitignore. The first of them that names it decides",
+        "`-u` or `--no-ignore`"
+       ],
+       "code": [
+        "crates/ignore/src/dir.rs:568-575",
+        "crates/ignore/src/dir.rs:721-726"
+       ]
+      },
+      {
+       "cells": [
+        "Is it of the type you want?",
+        "you gave `-t` and it is of another type, or `-T` and it is of this one",
+        "only asked with these flags"
+       ],
+       "code": "crates/ignore/src/dir.rs:576-584"
+      },
+      {
+       "cells": [
+        "Is it hidden?",
+        "its name starts with a dot. On Windows the file attribute counts as well",
+        "`-.` or `--hidden`, also part of `-uu`"
+       ],
+       "code": [
+        "crates/ignore/src/dir.rs:526-536",
+        "crates/ignore/src/pathutil.rs:5-18"
+       ]
+      },
+      {
+       "cells": [
+        "Is it too big?",
+        "it is bigger than `--max-filesize` allows",
+        "only asked with this flag"
+       ],
+       "code": "crates/ignore/src/walk.rs:1965-1974"
+      },
+      {
+       "cells": [
+        "Is it a symbolic link?",
+        "always",
+        "`-L` or `--follow`"
+       ],
+       "code": "crates/core/haystack.rs:59-65"
+      },
+      {
+       "cells": [
+        "Is it binary?",
+        "it is opened, and left at the first NUL byte",
+        "`--binary`, also part of `-uuu`, tells you that it matches; `-a` shows the lines"
+       ],
+       "code": [
+        "crates/searcher/src/line_buffer.rs:434-448",
+        "crates/core/flags/hiargs.rs:1317-1333"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where to find it",
+   "views": [
+    {
+     "view": "table",
+     "title": "Which part and which file for which task",
+     "columns": [
+      "If you want to",
+      "Part",
+      "Files",
+      "Good to know"
+     ],
+     "rows": [
+      {
+       "cells": [
+        "see it all in {{code.mini}} lines",
+        "[[part:grep|grep]]",
+        "`simplegrep.rs`",
+        "engine, searcher and printer around one loop over the files, without any ignore rules"
+       ],
+       "code": "crates/grep/examples/simplegrep.rs:32-69"
+      },
+      {
+       "cells": [
+        "follow a flag to what it does",
+        "[[part:core|core]]",
+        "`defs.rs`, then `hiargs.rs`",
+        "`--max-bytes`, one of the newest, shows the way: its entry, the field that it sets, and the call that hands it to the searcher"
+       ],
+       "code": [
+        "crates/core/flags/defs.rs:4066-4121",
+        "crates/core/flags/lowargs.rs:71",
+        "crates/core/flags/hiargs.rs:740-749"
+       ]
+      },
+      {
+       "cells": [
+        "see one of the tricks that make it fast",
+        "[[part:regex|regex]]",
+        "`literal.rs`",
+        "where it can, it looks for a fixed piece of the pattern first, and tries the whole pattern only on the lines that have this piece"
+       ],
+       "code": [
+        "crates/regex/src/literal.rs:11-38",
+        "crates/regex/src/matcher.rs:68-78"
+       ]
+      },
+      {
+       "cells": [
+        "know why a pipe gets other output",
+        "[[part:core|core]]",
+        "`hiargs.rs`",
+        "without a flag for them, colours, headings and line numbers are only there if the output goes to a terminal"
+       ],
+       "code": [
+        "crates/core/flags/hiargs.rs:158-169",
+        "crates/core/flags/hiargs.rs:215-237"
+       ]
+      },
+      {
+       "cells": [
+        "see how `-z` reads packed files",
+        "[[part:cli|cli]]",
+        "`decompress.rs`",
+        "it starts `gzip`, `xz` and others, and reads what they print"
+       ],
+       "code": "crates/cli/src/decompress.rs:596-645"
+      },
+      {
+       "cells": [
+        "add a flag",
+        "[[part:core|core]]",
+        "`defs.rs`, `hiargs.rs`, `rg.zsh`",
+        "the help, the man page and most completions are made from `defs.rs`. Only those for zsh are written by hand, and CI fails if the flag is missing there"
+       ],
+       "code": [
+        "crates/core/flags/defs.rs:39-48",
+        "crates/core/flags/complete/zsh.rs:1-20"
+       ]
+      },
+      {
+       "cells": [
+        "add a file type for `-t`",
+        "[[part:ignore|ignore]]",
+        "`default_types.rs`",
+        "one entry in a list of {{code.types}}"
+       ],
+       "code": "crates/ignore/src/default_types.rs:1-18"
+      },
+      {
+       "cells": [
+        "change which files are skipped",
+        "[[part:ignore|ignore]]",
+        "`gitignore.rs`, `dir.rs`",
+        "the first reads the lines of a `.gitignore`, the second decides which rule wins"
+       ],
+       "code": [
+        "crates/ignore/src/gitignore.rs:507-597",
+        "crates/ignore/src/dir.rs:542-586"
+       ]
+      },
+      {
+       "cells": [
+        "change what a glob can say",
+        "[[part:globset|globset]]",
+        "`glob.rs`",
+        "it turns a glob into a regex; `lib.rs` beside it tests a path against all of them at once"
+       ],
+       "code": [
+        "crates/globset/src/glob.rs:599-631",
+        "crates/globset/src/lib.rs:460-474"
+       ]
+      },
+      {
+       "cells": [
+        "change how files are read",
+        "[[part:searcher|searcher]]",
+        "`mod.rs`",
+        "it decides between a memory map, the whole file (for `-U`, if a match may span lines) and one buffer after the other"
+       ],
+       "code": [
+        "crates/searcher/src/searcher/mod.rs:693-743",
+        "crates/core/flags/hiargs.rs:251-265"
+       ]
+      },
+      {
+       "cells": [
+        "change what counts as a match",
+        "[[part:regex|regex]]",
+        "`config.rs`",
+        "it works ignored case, whole words and plain strings into the pattern, as `hiargs.rs` in core asks for"
+       ],
+       "code": [
+        "crates/regex/src/config.rs:163-229",
+        "crates/core/flags/hiargs.rs:479-496"
+       ]
+      },
+      {
+       "cells": [
+        "change how a result looks",
+        "[[part:printer|printer]]",
+        "`standard.rs`",
+        "path, line number and column, then the line with its colours. JSON and counts have their own files beside it"
+       ],
+       "code": [
+        "crates/printer/src/standard.rs:1185-1198",
+        "crates/printer/src/standard.rs:1256-1297",
+        "crates/printer/src/json.rs:128-152"
+       ]
+      },
+      {
+       "cells": [
+        "add a test",
+        "`tests/`",
+        "`feature.rs`, `regression.rs`",
+        "each test starts the real `rg` in a folder of its own and looks at what it prints"
+       ],
+       "code": [
+        "tests/tests.rs:12-14",
+        "tests/feature.rs:4-12",
+        "tests/util.rs:152-187"
+       ]
+      },
+      {
+       "cells": [
+        "send a change",
+        "root folder",
+        "`CONTRIBUTING.md`, `AI_POLICY.md`",
+        "AI may help, agents on their own may not: a person has to understand the change and explain it in their own words"
+       ],
+       "code": [
+        "CONTRIBUTING.md:3-8",
+        "AI_POLICY.md:3-23"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "What stands out",
+   "text": "Found by reading the code at this commit. Nothing was run.",
+   "views": [
+    {
+     "view": "check"
+    }
+   ]
+  }
+ ],
+ "check": [
+  {
+   "title": "`rg foo` can seem to hang when another program starts it",
+   "level": "low",
+   "text": "If you name no path, `core` looks whether something could be read from stdin, and then searches that instead of `./`. Some programs pass on a pipe that nobody ever writes to, and `rg` waits. The comment in the code says that there is no good way around it. `rg foo ./` leaves nothing to guess.",
+   "code": [
+    "crates/core/flags/hiargs.rs:1153-1180",
+    "crates/cli/src/lib.rs:160-170"
+   ]
+  },
+  {
+   "title": "`-z` says nothing if `gzip` is not installed",
+   "level": "low",
+   "text": "For packed files `rg` starts programs such as `gzip` or `xz`. If one is missing, it searches the packed bytes as they are, so the text in them is not found, and no error tells you. The help of the flag says so, and `--debug` shows it.",
+   "code": [
+    "crates/cli/src/decompress.rs:606-618",
+    "crates/cli/src/decompress.rs:246-268",
+    "crates/core/flags/defs.rs:6452-6460"
+   ]
+  },
+  {
+   "title": "Two READMEs name an old version",
+   "level": "low",
+   "text": "To use the parts in a program of your own, they tell you to write `grep = \"0.2\"` and `grep-printer = \"0.1\"`. Cargo then never takes the code that you see here, which is at 0.4.2 and 0.3.2. The other READMEs are right.",
+   "code": [
+    "crates/grep/README.md:24-27",
+    "crates/grep/Cargo.toml:2-3",
+    "crates/printer/README.md:25-28",
+    "crates/printer/Cargo.toml:2-3"
+   ]
+  },
+  {
+   "title": "`core` looks big, but most of it is one list",
+   "level": "ok",
+   "text": "{{code.defs}} of its {{part:core.lines}} lines stand in `defs.rs`. That is the same block {{code.flags}} times: the name of a flag, its help text, what it sets, and nearly always a test. Look up the one that you need.",
+   "code": [
+    "crates/core/flags/defs.rs:1-18",
+    "crates/core/flags/defs.rs:4066-4121"
+   ]
+  },
+  {
+   "title": "The code that ties the parts together has no unit tests",
+   "level": "ok",
+   "text": "None in `main.rs` and `search.rs`, and none in `hiargs.rs`, where {{code.hiargs}} lines turn flags into decisions. They are tested from the outside: {{code.starts}} tests in `tests/` start the real `rg` and compare what it prints. So put the test for a change there.",
+   "code": [
+    "crates/core/flags/hiargs.rs:112-126",
+    "tests/util.rs:172-187",
+    "tests/tests.rs:12-14"
+   ],
+   "how": "counted `#[test]` and `rgtest!`"
+  },
+  {
+   "title": "`incremental.rs` plays no part when you run `rg`",
+   "level": "ok",
+   "text": "{{code.incremental}} lines in `ignore`, new in July 2026, tell other programs whether a single path is ignored, without a walk. Nothing in `core` calls them. To learn how `rg` walks, read `walk.rs` and `dir.rs`.",
+   "code": [
+    "crates/ignore/src/incremental.rs:12-41",
+    "crates/ignore/src/walk.rs:690-700"
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "name": "core",
+   "role": "the program `rg`: reads the flags, plugs the others together"
+  },
+  {
+   "name": "ignore",
+   "role": "walks the folders and leaves out what `.gitignore` excludes"
+  },
+  {
+   "name": "globset",
+   "role": "tests one path against many globs at once"
+  },
+  {
+   "name": "searcher",
+   "role": "reads a file and reports the lines that match"
+  },
+  {
+   "name": "matcher",
+   "role": "the contract that every regex engine fulfils"
+  },
+  {
+   "name": "regex",
+   "role": "the default engine: Rust's regex library, tuned for lines"
+  },
+  {
+   "name": "pcre2",
+   "role": "the engine behind the flag `-P`, not in every build"
+  },
+  {
+   "name": "printer",
+   "role": "writes what was found: lines, counts or JSON"
+  },
+  {
+   "name": "cli",
+   "role": "helpers: piped input, compressed files, buffered output"
+  },
+  {
+   "name": "grep",
+   "role": "bundles six of the others under one name"
+  }
+ ],
+ "maps": false
+}

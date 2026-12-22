@@ -1,0 +1,966 @@
+{
+ "title": "How Hono finds the handler for a request",
+ "subtitle": "[honojs/hono](https://github.com/honojs/hono/tree/602ee7762c7fe2e1152a64ab963fdd38f190c0a7) 5.0.5, [MIT](https://github.com/honojs/hono/blob/602ee7762c7fe2e1152a64ab963fdd38f190c0a7/LICENSE), © Yusuke Wada and Hono contributors",
+ "summary": "Hono does not look for one handler. For each request it takes **everything** that was registered for this method and path, middleware and handlers alike, in the order in which you wrote it, and runs that list from the front until somebody answers.\n\nMost of the work is done once, when the first request comes in: the routes of each method become **one regular expression**, and fixed paths go into a table (RegExpRouter). One pair of routes that does not fit is enough, such as `/users/me` beside `/users/:id`, and the whole app walks a tree instead (TrieRouter).\n\nBefore you change something: the rules for paths are written four times, once for each kind of router. One file of tests, shared by all of them, holds them together.",
+ "tiles": [
+  [
+   "1",
+   "regular expression for each method, however many routes it has"
+  ],
+  [
+   "16",
+   "lines of code look a request up in it"
+  ],
+  [
+   "1 pair",
+   "of routes can switch the whole app to the other router"
+  ],
+  [
+   {
+    "count": "routers"
+   },
+   "routers must agree on the same rules"
+  ]
+ ],
+ "sets": {
+  "routers": [
+   {
+    "id": "smart",
+    "name": "SmartRouter",
+    "idea": "Gives all routes to the first router. If that refuses one, it tries the next",
+    "refuses": "what all of its routers refuse; it then says only “Fatal error”",
+    "code": [
+     "smart-router/router.ts:21-61"
+    ],
+    "by": "hono and hono/quick"
+   },
+   {
+    "id": "regexp",
+    "name": "RegExpRouter",
+    "idea": "One regular expression per method and a table of fixed paths, both made once",
+    "refuses": "a fixed word beside a parameter, two names for the same end, patterns that may be empty or have brackets of their own, and some rarer ones",
+    "code": [
+     "reg-exp-router/router.ts:59-148",
+     "reg-exp-router/trie.ts:14-85",
+     "reg-exp-router/node.ts:55-187",
+     "reg-exp-router/matcher.ts:10-33"
+    ],
+    "by": "hono, first choice"
+   },
+   {
+    "id": "trie",
+    "name": "TrieRouter",
+    "idea": "A tree of path parts, walked anew for each request",
+    "refuses": "only an optional parameter right behind a star, and the name __proto__",
+    "code": [
+     "trie-router/node.ts:28-60",
+     "trie-router/node.ts:84-226",
+     "combine/index.ts:157-174",
+     "method-not-allowed/index.ts:97-121"
+    ],
+    "by": "hono and hono/quick, second choice; except() and methodNotAllowed() have one of their own"
+   },
+   {
+    "id": "linear",
+    "name": "LinearRouter",
+    "idea": "Prepares nothing. Every request goes through all routes one by one",
+    "refuses": "a parameter together with a star, unless the only star is a /* at the end; text right behind a pattern",
+    "code": [
+     "linear-router/router.ts:15-42",
+     "linear-router/router.ts:44-188",
+     "preset/quick.ts:18-23"
+    ],
+    "by": "hono/quick, first choice"
+   },
+   {
+    "id": "pattern",
+    "name": "PatternRouter",
+    "idea": "One expression for each route. Every request tries them one by one",
+    "refuses": "the same parameter name twice in one path, and some patterns",
+    "code": [
+     "pattern-router/router.ts:13-60",
+     "pattern-router/router.ts:62-77",
+     "preset/tiny.ts:16-19"
+    ],
+    "by": "hono/tiny, alone"
+   },
+   {
+    "id": "prepared",
+    "name": "PreparedRegExpRouter",
+    "idea": "The tables of RegExpRouter, made beforehand, so that the first request has nothing to build",
+    "refuses": "what RegExpRouter refuses, even if the two routes have different methods",
+    "code": [
+     "prepared-router.ts:9-93",
+     "prepared-router.ts:95-155",
+     "bench-includes-init.mts:68-74"
+    ],
+    "by": "nobody here except a benchmark; it can be imported"
+   }
+  ],
+  "files": [
+   "code:files",
+   "files.json"
+  ]
+ },
+ "fields": {
+  "text": {
+   "label": "What it is for"
+  },
+  "idea": {
+   "label": "How it works"
+  },
+  "by": {
+   "label": "Used by"
+  },
+  "refuses": {
+   "label": "Does not take"
+  },
+  "commits": {
+   "label": "Commits in 90 days"
+  }
+ },
+ "chapters": [
+  {
+   "title": "From request to handler",
+   "text": "Two things happen at different times. **Once**, when the first request comes in, Hono decides how your routes are kept. **For every request** it asks what it has kept, and runs what it gets.",
+   "views": [
+    {
+     "view": "diagram",
+     "title": "What happens, and when",
+     "text": "Click a box to see its code.",
+     "show": [
+      "text",
+      "idea"
+     ],
+     "nodes": [
+      {
+       "id": "write",
+       "name": "Your routes",
+       "text": "A list, in your order",
+       "shape": "store",
+       "code": [
+        "hono-base.ts:316-333",
+        "smart-router/router.ts:13-19"
+       ]
+      },
+      {
+       "id": "fit",
+       "name": "Does every route fit into one expression per method?",
+       "shape": "diamond",
+       "code": "smart-router/router.ts:29-50",
+       "group": "once"
+      },
+      {
+       "id": "regexp",
+       "group": "once"
+      },
+      {
+       "id": "trie",
+       "group": "once"
+      },
+      {
+       "id": "request",
+       "name": "GET /posts/42",
+       "shape": "round",
+       "text": "Method, and path from the URL",
+       "code": [
+        "utils/url.ts:111-152",
+        "hono-base.ts:347-358"
+       ]
+      },
+      {
+       "id": "ask",
+       "name": "Ask the router",
+       "text": "that was chosen",
+       "code": "hono-base.ts:357-358",
+       "group": "every"
+      },
+      {
+       "id": "found",
+       "name": "Everything that matches",
+       "text": "logger, show",
+       "group": "every",
+       "code": "src/router.ts:66-98"
+      },
+      {
+       "id": "run",
+       "name": "Run it from the front",
+       "text": "until one answers without next()",
+       "group": "every",
+       "code": [
+        "compose.ts:35-78",
+        "hono-base.ts:369-405"
+       ]
+      }
+     ],
+     "edges": [
+      [
+       "write",
+       "fit"
+      ],
+      [
+       "fit",
+       "regexp",
+       "yes"
+      ],
+      [
+       "fit",
+       "trie",
+       "no"
+      ],
+      [
+       "regexp",
+       "ask"
+      ],
+      [
+       "trie",
+       "ask"
+      ],
+      [
+       "request",
+       "ask"
+      ],
+      [
+       "ask",
+       "found"
+      ],
+      [
+       "found",
+       "run"
+      ]
+     ],
+     "groups": [
+      {
+       "id": "once",
+       "name": "Once, when the first request comes in"
+      },
+      {
+       "id": "every",
+       "name": "For every request"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Try it",
+   "text": "Change a route or the request and watch what becomes of it.",
+   "views": [
+    {
+     "view": "custom",
+     "title": "Your routes, and what Hono makes of them",
+     "script": [
+      "model.js",
+      "try.js"
+     ],
+     "data": {
+      "start": "blog",
+      "own": "Your own routes. Click one of the examples to go back.",
+      "examples": {
+       "blog": {
+        "name": "A small blog",
+        "say": "Every route fits, so RegExpRouter gets the app. Follow the marked way through the tree: it ends at a route, and beside it stands what runs.",
+        "routes": [
+         [
+          "use",
+          "*",
+          "logger"
+         ],
+         [
+          "get",
+          "/posts",
+          "list"
+         ],
+         [
+          "get",
+          "/posts/:id",
+          "show"
+         ],
+         [
+          "get",
+          "/posts/:id/edit",
+          "edit"
+         ],
+         [
+          "get",
+          "/about",
+          "about"
+         ]
+        ],
+        "ask": [
+         "/posts/42",
+         "/posts/42/edit",
+         "/posts",
+         "/nope"
+        ]
+       },
+       "new": {
+        "name": "Add /posts/new",
+        "say": "One more route, `/posts/new`, and the whole app changes to the other router. Look who answers `/posts/new`: `show` does, because it was written first.",
+        "routes": [
+         [
+          "use",
+          "*",
+          "logger"
+         ],
+         [
+          "get",
+          "/posts",
+          "list"
+         ],
+         [
+          "get",
+          "/posts/:id",
+          "show"
+         ],
+         [
+          "get",
+          "/posts/:id/edit",
+          "edit"
+         ],
+         [
+          "get",
+          "/about",
+          "about"
+         ],
+         [
+          "get",
+          "/posts/new",
+          "form"
+         ]
+        ],
+        "ask": [
+         "/posts/new",
+         "/posts/42",
+         "/posts/42/edit",
+         "/nope"
+        ]
+       },
+       "first": {
+        "name": "… and write it first",
+        "say": "The same routes, but `/posts/new` stands before `/posts/:id`. Now `form` answers. The order decides, not which path is more exact.",
+        "routes": [
+         [
+          "use",
+          "*",
+          "logger"
+         ],
+         [
+          "get",
+          "/posts",
+          "list"
+         ],
+         [
+          "get",
+          "/posts/new",
+          "form"
+         ],
+         [
+          "get",
+          "/posts/:id",
+          "show"
+         ],
+         [
+          "get",
+          "/posts/:id/edit",
+          "edit"
+         ],
+         [
+          "get",
+          "/about",
+          "about"
+         ]
+        ],
+        "ask": [
+         "/posts/new",
+         "/posts/42",
+         "/posts/42/edit",
+         "/nope"
+        ]
+       },
+       "guard": {
+        "name": "Guard a part",
+        "say": "`guard` covers everything under `/admin`. Hono puts it into each of those lists beforehand, so no middleware has to be compared while a request waits.",
+        "routes": [
+         [
+          "use",
+          "*",
+          "logger"
+         ],
+         [
+          "use",
+          "/admin/*",
+          "guard"
+         ],
+         [
+          "get",
+          "/admin/stats",
+          "stats"
+         ],
+         [
+          "get",
+          "/admin/users/:id",
+          "user"
+         ],
+         [
+          "get",
+          "/posts/:id",
+          "show"
+         ]
+        ],
+        "ask": [
+         "/admin/users/7",
+         "/admin/stats",
+         "/admin/nope",
+         "/posts/42"
+        ]
+       }
+      }
+     },
+     "note": "Hono itself does not run here. The page repeats the steps of both routers in a script of its own. Beside Hono's own code at this commit it was given 626,454 random requests, and found the same each time."
+    }
+   ]
+  },
+  {
+   "title": "One expression, step by step",
+   "text": "The way of `GET /posts/42` through the small blog from above, with the places in the code.",
+   "views": [
+    {
+     "view": "steps",
+     "width": "half",
+     "title": "Once: the routes become a tree",
+     "steps": [
+      {
+       "title": "Your routes are only written down",
+       "text": "`app.get('/posts/:id', show)` puts method, path and handler at the end of a list. `app.route()` copies the routes that another app has at this moment. Nothing is checked yet.",
+       "code": [
+        "hono-base.ts:316-333",
+        "hono-base.ts:217-250",
+        "smart-router/router.ts:13-19"
+       ]
+      },
+      {
+       "title": "The first request decides",
+       "text": "SmartRouter hands the whole list to RegExpRouter. If that takes every route, it is the router of this app from now on, and no route can be added any more. If it refuses one, TrieRouter gets the whole list.",
+       "code": [
+        "hono.ts:28-32",
+        "smart-router/router.ts:29-50"
+       ]
+      },
+      {
+       "title": "The paths become a tree",
+       "text": "One tree for each method, with the routes of `use` and `all` in every one of them. Fixed text goes in letter by letter, `:id` as `[^/]+` (at least one character, no slash), a `*` alone as `[^]*` (anything). Paths that begin alike share the beginning.",
+       "code": [
+        "reg-exp-router/router.ts:68-89",
+        "reg-exp-router/trie.ts:41-58",
+        "reg-exp-router/node.ts:62-79"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "steps",
+     "width": "half",
+     "start": 4,
+     "title": "Once: the tree becomes an expression",
+     "steps": [
+      {
+       "title": "The tree is written out",
+       "text": "For the blog that gives `^(?:/posts/([^/]+)(?:$()|/edit$())|[^]*$())`. Each route ends in `$()`: the end of the path, and an empty pair of brackets as a mark. `/posts` and `/about` are not in it: a path without a parameter or a `*` goes into a table.",
+       "code": [
+        "reg-exp-router/node.ts:157-187",
+        "reg-exp-router/trie.ts:61-85"
+       ]
+      },
+      {
+       "title": "Every end gets its list in advance",
+       "text": "For `/posts/:id` that is `logger, show`: what was registered for this path, and what was registered for a `*` that covers it, sorted by the order in which you wrote them.",
+       "code": [
+        "reg-exp-router/router.ts:126-145",
+        "reg-exp-router/router.ts:25-38"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "steps",
+     "width": "third",
+     "start": 6,
+     "title": "For every request: one look-up",
+     "steps": [
+      {
+       "title": "The expression runs, once",
+       "text": "`/posts/42` is not in the table, so it is matched. Group 1 holds `42`. The first **empty** group is number 2, and that is the end of `/posts/:id`. So the list is `logger, show`, and `id` is in group 1.",
+       "code": [
+        "matcher.ts:14-29",
+        "request.ts:106-128"
+       ]
+      },
+      {
+       "title": "The list is run from the front",
+       "text": "`logger` calls `next()`, so `show` is next. It returns a response, and that ends it. If everybody calls `next()`, or the list is empty, the answer is 404.",
+       "code": [
+        "compose.ts:35-78",
+        "hono-base.ts:369-405"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "code",
+     "width": "two-thirds",
+     "title": "The whole look-up",
+     "text": "All that RegExpRouter does while a request waits.",
+     "code": "matcher.ts:14-29",
+     "lines": [
+      [
+       15,
+       "Each method has its own expression. A method without routes of its own gets the one with `use` and `all` only."
+      ],
+      [
+       17,
+       "The table of fixed paths. If the path is in it, the expression never runs."
+      ],
+      [
+       27,
+       "The trick: the first empty group tells where the expression ended. That is why a parameter must never be empty."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "When it does not fit",
+   "text": "An expression ends in one place, and Hono has one list for each end. So two routes must not compete for the same place. RegExpRouter refuses them while it puts them into the tree, and TrieRouter takes over for **all** routes, also for those that would have fitted. `getRouterName(app)` from `hono/dev` tells which one you have. Call it last, because it settles the choice.",
+   "views": [
+    {
+     "view": "table",
+     "title": "Which routes fit",
+     "text": "All are `get` routes unless something else is said.",
+     "columns": [
+      "This route",
+      "beside",
+      "gives you",
+      "because"
+     ],
+     "rows": [
+      {
+       "cells": [
+        "`/users/me`",
+        "`/users/:id`",
+        "[[trie|TrieRouter]]",
+        "Both can match `/users/me`, but an expression goes only one way."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:106-124",
+        "reg-exp-router/node.ts:134-143"
+       ]
+      },
+      {
+       "cells": [
+        "`/about`",
+        "`/:slug`",
+        "[[trie|TrieRouter]]",
+        "The same: both can match `/about`."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:106-124",
+        "reg-exp-router/node.ts:134-143"
+       ]
+      },
+      {
+       "cells": [
+        "`/about`",
+        "`/:id{[0-9]+}`",
+        "[[trie|TrieRouter]]",
+        "A pattern does not help. Hono does not look whether it could match `about`."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:106-124",
+        "reg-exp-router/node.ts:134-143"
+       ]
+      },
+      {
+       "cells": [
+        "`/users/me`",
+        "`use /users/:id/*`",
+        "[[trie|TrieRouter]]",
+        "Middleware counts as well, if there is a parameter in its path."
+       ],
+       "code": [
+        "reg-exp-router/router.ts:80-88",
+        "reg-exp-router/node.ts:134-143"
+       ]
+      },
+      {
+       "cells": [
+        "`/users/:id`",
+        "`/users/:name`",
+        "[[trie|TrieRouter]]",
+        "Two paths with the same end."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:151-153"
+       ]
+      },
+      {
+       "cells": [
+        "`/:name{.*}`",
+        "–",
+        "[[trie|TrieRouter]]",
+        "The parameter may be empty, and an empty group is the sign for an end."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:89-92"
+       ]
+      },
+      {
+       "cells": [
+        "`/:size{(s|m)x}`",
+        "–",
+        "[[trie|TrieRouter]]",
+        "Brackets inside a pattern would upset the count of the groups. `{(?:s|m)x}` is fine."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:93-97"
+       ]
+      },
+      {
+       "cells": [
+        "`/users/me`",
+        "`post /users/:id`",
+        "[[regexp|RegExpRouter]]",
+        "Each method has an expression of its own."
+       ],
+       "code": [
+        "reg-exp-router/router.ts:69-75"
+       ]
+      },
+      {
+       "cells": [
+        "`/users/me`",
+        "`use /users/*`",
+        "[[regexp|RegExpRouter]]",
+        "A `*` at the end may lie over other routes. It goes into their lists."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:134-143",
+        "reg-exp-router/router.ts:126-135"
+       ]
+      },
+      {
+       "cells": [
+        "`/:id`",
+        "`/:name/posts`",
+        "[[regexp|RegExpRouter]]",
+        "Two names for one place are fine, as long as the paths end in different places."
+       ],
+       "code": [
+        "reg-exp-router/node.ts:127-130"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "steps",
+     "width": "third",
+     "title": "What TrieRouter does instead",
+     "steps": [
+      {
+       "title": "It walks",
+       "text": "The path is cut at each `/`. For every part it goes on to the fixed word **and** to every parameter and `*` that fits, so it can be in several places of the tree at once.",
+       "code": "trie-router/node.ts:97-124"
+      },
+      {
+       "title": "It collects",
+       "text": "It takes the routes that end where the path ends, and on the way every one that ends in a `*`, each with its parameters.",
+       "code": "trie-router/node.ts:62-82"
+      },
+      {
+       "title": "It sorts",
+       "text": "Every route got a number when it was added. Sorted by it, the list is again in your order.",
+       "code": [
+        "trie-router/node.ts:53-59",
+        "trie-router/node.ts:219-225"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "code",
+     "width": "two-thirds",
+     "title": "The walk, for a fixed word",
+     "code": "trie-router/node.ts:102-121",
+     "lines": [
+      [
+       104,
+       "The next part of the path, looked up by its name."
+      ],
+      [
+       112,
+       "`/posts/*` also covers `/posts` itself."
+      ],
+      [
+       121,
+       "Then every parameter and `*` at this place is tried as well."
+      ]
+     ]
+    },
+    {
+     "view": "table",
+     "title": "All six routers",
+     "of": "routers",
+     "columns": [
+      "name",
+      "idea",
+      "by",
+      "refuses",
+      "code"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Where to change what",
+   "text": "The same rules are written four times: in RegExpRouter, TrieRouter, LinearRouter and PatternRouter. One test file holds them together: the cases in `common.case.test.ts` (in the folder `src/router`) run against all six routers, except those that a router refuses. Start there: add a case, and `pnpm run test` shows which router disagrees.",
+   "views": [
+    {
+     "view": "table",
+     "title": "If you want to change …",
+     "columns": [
+      "… this",
+      "go here",
+      "and think of"
+     ],
+     "rows": [
+      {
+       "cells": [
+        "the syntax of a path, for example a new symbol beside `:id`",
+        "`Node.insert` in `reg-exp-router/node.ts`, `getPattern` in `utils/url.ts` for TrieRouter, and once more in each of the two small routers",
+        "all who read a route again: the types of `c.req.param()`, the client, `basePath()` from `hono/route`, `mount()`"
+       ],
+       "code": [
+        "reg-exp-router/node.ts:64-79",
+        "utils/url.ts:51-80",
+        "linear-router/router.ts:9-10",
+        "pattern-router/router.ts:36-53",
+        "src/types.ts:2702-2712",
+        "client/utils.ts:22-33",
+        "helper/route/index.ts:119-138",
+        "utils/mount.ts:23-49"
+       ]
+      },
+      {
+       "cells": [
+        "which routes RegExpRouter takes",
+        "`Node.insert` in `reg-exp-router/node.ts`: the seven places that throw",
+        "the lists: each end must still have one that is complete"
+       ],
+       "code": [
+        "reg-exp-router/node.ts:85-102",
+        "reg-exp-router/node.ts:106-124",
+        "reg-exp-router/node.ts:134-143",
+        "reg-exp-router/node.ts:151-153",
+        "reg-exp-router/router.ts:126-145"
+       ]
+      },
+      {
+       "cells": [
+        "who answers first",
+        "`reg-exp-router/router.ts`, where the lists are sorted, and `trie-router/node.ts`",
+        "middleware: it is in the same list"
+       ],
+       "code": [
+        "reg-exp-router/router.ts:136",
+        "trie-router/node.ts:219-223"
+       ]
+      },
+      {
+       "cells": [
+        "how fast a request is found",
+        "`match` in `reg-exp-router/matcher.ts`, `Node.search` in `trie-router/node.ts`",
+        "PreparedRegExpRouter, which uses the same `match`. Measure before and after, with `benchmarks/routers`"
+       ],
+       "code": [
+        "matcher.ts:14-29",
+        "trie-router/node.ts:84-226",
+        "prepared-router.ts:88-92",
+        "benchmarks/routers/src/hono.mts:8-22"
+       ]
+      },
+      {
+       "cells": [
+        "what TrieRouter matches",
+        "`Node.search` in `trie-router/node.ts`",
+        "`except()`: it asks a TrieRouter which paths may skip your guard"
+       ],
+       "code": [
+        "trie-router/node.ts:84-226",
+        "combine/index.ts:157-174"
+       ]
+      },
+      {
+       "cells": [
+        "which router is taken",
+        "the list of routers in `hono.ts`, or the option `router`",
+        "`hono/quick` and `hono/tiny`, which overwrite that option"
+       ],
+       "code": [
+        "hono.ts:28-32",
+        "smart-router/router.ts:26-50",
+        "preset/quick.ts:18-23",
+        "preset/tiny.ts:16-19"
+       ]
+      },
+      {
+       "cells": [
+        "what counts as the path: a slash at the end, `%20`, the part behind `?`",
+        "`getPath` in `utils/url.ts`, and `getPathNoStrict` below it",
+        "`c.req.path`, which is the same text"
+       ],
+       "code": [
+        "utils/url.ts:111-159",
+        "hono-base.ts:179-181",
+        "hono-base.ts:357-362"
+       ]
+      },
+      {
+       "cells": [
+        "how `c.req.param()` finds a value",
+        "the three small functions behind it in `request.ts`",
+        "two kinds of results: RegExpRouter gives positions, TrieRouter and the small routers give the values"
+       ],
+       "code": [
+        "request.ts:106-128",
+        "src/router.ts:66-98"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "table",
+     "of": "files",
+     "where": {
+      "id": [
+       "file:hono-base.ts",
+       "file:hono.ts",
+       "file:preset/quick.ts",
+       "file:preset/tiny.ts",
+       "file:utils/url.ts",
+       "file:compose.ts",
+       "file:router.ts",
+       "file:router/utils.ts",
+       "file:router/smart-router/router.ts",
+       "file:router/reg-exp-router/router.ts",
+       "file:router/reg-exp-router/trie.ts",
+       "file:router/reg-exp-router/node.ts",
+       "file:router/reg-exp-router/matcher.ts",
+       "file:router/reg-exp-router/prepared-router.ts",
+       "file:router/trie-router/router.ts",
+       "file:router/trie-router/node.ts",
+       "file:router/linear-router/router.ts",
+       "file:router/pattern-router/router.ts"
+      ]
+     },
+     "title": "Every file, and what it is for",
+     "text": "All of them are below `src`. Click a row for its code, and for what uses it.",
+     "columns": [
+      "path",
+      "text",
+      "lines",
+      "commits"
+     ],
+     "group": "group",
+     "groups": [
+      "App",
+      "Path and chain",
+      "Shared contract",
+      "SmartRouter",
+      "RegExpRouter",
+      "TrieRouter",
+      "Small routers"
+     ]
+    },
+    {
+     "view": "code-commits",
+     "title": "Recent commits",
+     "text": "The last twelve that touched these files. Most of them correct how one of the routers reads a path, so look here before you mend something. Two titles say nothing: 4da11ee is about HEAD requests, 05239fd about a pattern in front of a slash at the end."
+    }
+   ]
+  },
+  {
+   "title": "Worth a look",
+   "text": "What stood out while reading. Nothing of it is needed to understand the router.",
+   "views": [
+    {
+     "view": "check"
+    }
+   ]
+  }
+ ],
+ "modules": [
+  {
+   "name": "App",
+   "role": "takes your routes, asks the router, runs what it finds"
+  },
+  {
+   "name": "Path and chain",
+   "role": "cuts the path out of the URL; runs the list"
+  },
+  {
+   "name": "SmartRouter",
+   "role": "chooses the router at the first request"
+  },
+  {
+   "name": "RegExpRouter",
+   "role": "makes one expression per method; first choice"
+  },
+  {
+   "name": "TrieRouter",
+   "role": "walks a tree of path parts; second choice"
+  },
+  {
+   "name": "Small routers",
+   "role": "for `hono/quick` and `hono/tiny`"
+  },
+  {
+   "name": "Shared contract",
+   "role": "what a router must offer, and what it returns"
+  }
+ ],
+ "check": [
+  {
+   "title": "A path that no router takes only says “Fatal error”",
+   "level": "mid",
+   "text": "Hono 5 refuses `/files/*/:name?` on purpose, and the error of each router names the path. But SmartRouter drops it and throws “Fatal error”: not where the route is written, but at the first request, and at every one after it. `app.onError` never hears of it, because the look-up stands before the `try`. A note in its tests speaks of an `UnsupportedPathError` here.",
+   "code": [
+    "smart-router/router.ts:39-55",
+    "smart-router/router.test.ts:10-13",
+    "src/router/utils.ts:27-32",
+    "hono-base.ts:357-376",
+    "docs/MIGRATION.md:94"
+   ],
+   "how": "Read in the code, and tried in Hono's own code at this commit."
+  },
+  {
+   "title": "The comment on `Result` counts from 0, the code from 1",
+   "level": "low",
+   "text": "The example in the comment has `{'id': 0}` and `['123', 'abc']`. What RegExpRouter returns is the whole match of its expression, so the path itself is at position 0, the first parameter at 1, and the empty groups are in it as well.",
+   "code": [
+    "src/router.ts:66-98",
+    "matcher.ts:22-28",
+    "reg-exp-router/router.test.ts:30-38"
+   ]
+  },
+  {
+   "title": "Both routers found the same in every comparison",
+   "level": "ok",
+   "text": "RegExpRouter and TrieRouter got the same 626,454 random requests to 55,499 different sets of routes, made of fixed words, `:id`, `*` and simple patterns such as `{[0-9]+}`. They gave the same handlers, in the same order, with the same parameters; 127,255 of the requests found something.",
+   "code": [
+    "common.case.test.ts:17-60"
+   ],
+   "how": "Tried in Hono's own code at this commit. Its shared tests demand the same of every router."
+  }
+ ],
+ "maps": false
+}

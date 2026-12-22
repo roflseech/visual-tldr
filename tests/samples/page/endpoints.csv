@@ -1,0 +1,13 @@
+id,name,system,method,calls,ms,errors,login
+at-list,GET /products,catalog,GET,52000,38,0.1,no
+at-product,GET /products/:id,catalog,GET,41000,22,0.1,no
+at-find,GET /search,search,GET,18500,140,0.4,no
+at-put,POST /cart,cart,POST,9400,31,0.2,no
+at-basket,GET /cart,cart,GET,12800,18,0.1,no
+at-buy,POST /checkout,checkout,POST,2100,620,1.9,yes
+at-pay,POST /payments,payments,POST,1950,480,2.4,yes
+at-history,GET /orders,orders,GET,3300,95,0.2,yes
+at-order,GET /orders/:id,orders,GET,2700,60,0.1,yes
+at-login,POST /login,users,POST,4200,210,3.1,no
+at-me,GET /me,users,GET,16000,12,0.1,yes
+at-report,GET /admin/report,admin,GET,40,2900,6.5,yes

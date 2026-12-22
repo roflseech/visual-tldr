@@ -1,0 +1,16 @@
+[
+ {"id": "stick", "name": "Stick", "kind": "tool", "icon": "🪵", "price": 1, "weight": 1.2, "damage": 4, "stage": "beach", "found": "Beach", "text": "Lies everywhere. The first thing that helps."},
+ {"id": "stone", "name": "Stone", "kind": "tool", "icon": "🪨", "price": 1, "weight": 2, "damage": 6, "stage": "beach", "found": "Beach"},
+ {"id": "coconut", "name": "Coconut", "kind": "food", "icon": "🥥", "price": 3, "weight": 1.5, "stage": "beach", "found": "Beach", "text": "Fills one third of the hunger bar."},
+ {"id": "axe", "name": "Stone axe", "kind": "tool", "icon": "🪓", "price": 25, "weight": 3, "damage": 18, "stage": "beach", "found": "Made", "needs": ["stick", "stone"], "text": "Cuts trees, and so opens the way into the forest."},
+ {"id": "rope", "name": "Rope", "kind": "tool", "icon": "🪢", "price": 15, "weight": 1, "stage": "forest", "found": "Forest", "needs": ["axe"]},
+ {"id": "berries", "name": "Berries", "kind": "food", "icon": "🫐", "price": 4, "weight": 0.3, "stage": "forest", "found": "Forest"},
+ {"id": "bow", "name": "Bow", "kind": "weapon", "icon": "🏹", "price": 60, "weight": 1.6, "damage": 26, "stage": "forest", "found": "Made", "needs": ["axe", "rope"], "text": "Reaches what the axe can't."},
+ {"id": "ladder", "name": "Ladder", "kind": "tool", "icon": "🪜", "price": 40, "weight": 6, "stage": "forest", "found": "Made", "needs": ["axe", "rope"], "text": "The only way down into the caves."},
+ {"id": "mushroom", "name": "Glowing mushroom", "kind": "food", "icon": "🍄", "price": 12, "weight": 0.2, "stage": "caves", "found": "Caves", "needs": ["ladder"]},
+ {"id": "crystal", "name": "Crystal", "kind": "treasure", "icon": "💎", "price": 140, "weight": 0.8, "stage": "caves", "found": "Caves", "needs": ["ladder"], "text": "Glows. Three of them light the lantern."},
+ {"id": "pick", "name": "Pickaxe", "kind": "tool", "icon": "⛏️", "price": 110, "weight": 4, "damage": 22, "stage": "caves", "found": "Shop", "needs": ["ladder"]},
+ {"id": "gold", "name": "Gold", "kind": "treasure", "icon": "🪙", "price": 220, "weight": 3, "stage": "caves", "found": "Caves", "needs": ["pick"]},
+ {"id": "sword", "name": "Sword", "kind": "weapon", "icon": "🗡️", "price": 300, "weight": 2.4, "damage": 44, "stage": "peak", "found": "Shop", "needs": [{"any": ["gold", "crystal"], "text": "something to pay with"}], "text": "Bought with whatever brings enough. Makes the last fight fair."},
+ {"id": "lantern", "name": "Lantern", "kind": "treasure", "icon": "🏮", "price": 900, "weight": 1.4, "stage": "peak", "found": "Peak", "needs": ["crystal", "sword"], "text": "Lighting it ends the game."}
+]

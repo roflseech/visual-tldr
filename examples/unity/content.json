@@ -1,0 +1,501 @@
+{
+ "things": [
+  {
+   "id": "CakeWithRockCandy_Dish",
+   "name": "Cake With Rock Candy",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/CakeWithRockCandy_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "RockCandy_Dish",
+     "text": "1 ×"
+    },
+    {
+     "id": "SweetDough_Dish",
+     "text": "1 ×"
+    },
+    {
+     "id": "SweetCream_Dish",
+     "text": "1 ×"
+    },
+    "CakeWithRockCandy_Recipe"
+   ],
+   "seeds": 9,
+   "shelf": "dish"
+  },
+  {
+   "id": "CakeWithRockCandy_Recipe",
+   "name": "Recipe: Cake With Rock Candy",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/CakeWithRockCandy_Recipe.asset:16-43",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "GoldenEgg",
+   "name": "Golden Egg",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/GoldenEgg.asset:16-35",
+   "kind": "ingredient",
+   "shelf": "cook"
+  },
+  {
+   "id": "Onion",
+   "name": "Onion",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Onion.asset:16-35",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Pepper",
+   "name": "Pepper",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Pepper.asset:16-35",
+   "kind": "ingredient",
+   "shelf": "cook"
+  },
+  {
+   "id": "PhoenixChick",
+   "name": "Phoenix Chick",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/PhoenixChick.asset:16-35",
+   "kind": "tool",
+   "shelf": "cook"
+  },
+  {
+   "id": "RockCandy_Dish",
+   "name": "Rock Candy",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCandy_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "PhoenixChick",
+     "text": "1 ×"
+    },
+    {
+     "id": "SweetCream_Dish",
+     "text": "1 ×"
+    },
+    "RockCandy_Recipe"
+   ],
+   "seeds": 3,
+   "shelf": "dish"
+  },
+  {
+   "id": "RockCandy_Recipe",
+   "name": "Recipe: Rock Candy",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCandy_Recipe.asset:16-41",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "RockCritterEgg",
+   "name": "Rock critter's egg",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/RockCritterEgg.asset:16-35",
+   "kind": "ingredient",
+   "shelf": "cook"
+  },
+  {
+   "id": "SavoryDough_Dish",
+   "name": "Salty dough",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SavoryDough_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "Seed",
+     "text": "3 ×"
+    },
+    {
+     "id": "RockCritterEgg",
+     "text": "1 ×"
+    },
+    {
+     "id": "SpecialSpoon",
+     "text": "1 ×"
+    },
+    "SavoryDough_Recipe"
+   ],
+   "seeds": 3,
+   "shelf": "dish"
+  },
+  {
+   "id": "SavoryDough_Recipe",
+   "name": "Recipe: Salty dough",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SavoryDough_Recipe.asset:16-43",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "Seed",
+   "name": "Seeds",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/Seed.asset:16-35",
+   "kind": "ingredient",
+   "shelf": "cook"
+  },
+  {
+   "id": "SpecialSpoon",
+   "name": "Special Spoon",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpecialSpoon.asset:16-45",
+   "kind": "tool",
+   "shelf": "cook"
+  },
+  {
+   "id": "SpicyCakeWithPepper_Dish",
+   "name": "Savory Cake with pepper",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicyCakeWithPepper_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "SpicySauce_Dish",
+     "text": "1 ×"
+    },
+    {
+     "id": "SavoryDough_Dish",
+     "text": "1 ×"
+    },
+    {
+     "id": "SlimeCritterEgg",
+     "text": "1 ×"
+    },
+    "SpicyCakeWithPepper_Recipe"
+   ],
+   "seeds": 3,
+   "shelf": "dish"
+  },
+  {
+   "id": "SpicyCakeWithPepper_Recipe",
+   "name": "Recipe: Savory Cake with pepper",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicyCakeWithPepper_Recipe.asset:16-43",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "SpicySauce_Dish",
+   "name": "Spicy Sauce",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicySauce_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "Pepper",
+     "text": "1 ×"
+    },
+    {
+     "id": "SlimeCritterEgg",
+     "text": "1 ×"
+    },
+    "SpicySauce_Recipe"
+   ],
+   "seeds": 0,
+   "shelf": "dish"
+  },
+  {
+   "id": "SpicySauce_Recipe",
+   "name": "Recipe: Spicy Sauce",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SpicySauce_Recipe.asset:16-41",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "SweetCream_Dish",
+   "name": "Sweet Cream",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetCream_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "Seed",
+     "text": "3 ×"
+    },
+    "SweetCream_Recipe"
+   ],
+   "seeds": 3,
+   "shelf": "dish"
+  },
+  {
+   "id": "SweetCream_Recipe",
+   "name": "Recipe: Sweet Cream",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetCream_Recipe.asset:16-39",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "SweetDough_Dish",
+   "name": "Sweet Dough",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetDough_Dish.asset:16-35",
+   "kind": "dish",
+   "needs": [
+    {
+     "id": "Seed",
+     "text": "3 ×"
+    },
+    {
+     "id": "GoldenEgg",
+     "text": "1 ×"
+    },
+    {
+     "id": "SpecialSpoon",
+     "text": "1 ×"
+    },
+    "SweetDough_Recipe"
+   ],
+   "seeds": 3,
+   "shelf": "dish"
+  },
+  {
+   "id": "SweetDough_Recipe",
+   "name": "Recipe: Sweet Dough",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/QuestItems/SweetDough_Recipe.asset:16-43",
+   "kind": "recipe",
+   "shelf": "recipe"
+  },
+  {
+   "id": "Ginger",
+   "name": "Ginger",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Ginger.asset:16-42",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Hammer",
+   "name": "Hammer",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Hammer.asset:16-34",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Knife",
+   "name": "Knife",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Knife.asset:16-34",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Lemon",
+   "name": "Lemon",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lemon.asset:16-42",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Lemonade",
+   "name": "Lemonade",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lemonade.asset:16-34",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "Lobster",
+   "name": "Lobster",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/Lobster.asset:16-42",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "LobsterSoup",
+   "name": "Lobster soup",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/LobsterSoup.asset:16-42",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "RecipeForLobsterSoup",
+   "name": "Recipe: Lobster soup",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/RecipeForLobsterSoup.asset:16-50",
+   "kind": "stranded",
+   "planned": "no way to get it",
+   "shelf": "nobody"
+  },
+  {
+   "id": "SlimeCritterEgg",
+   "name": "Slime critter's egg",
+   "group": null,
+   "code": "Assets/ScriptableObjects/Inventory/Items/TestItems/SlimeCritterEgg.asset:16-45",
+   "kind": "ingredient",
+   "shelf": "cook"
+  },
+  {
+   "id": "BardHare",
+   "name": "Maqam",
+   "kind": "person",
+   "gives": [
+    "SweetCream_Recipe",
+    "RockCandy_Recipe",
+    "CakeWithRockCandy_Recipe",
+    "SpicyCakeWithPepper_Recipe"
+   ],
+   "wants": [
+    "Seed",
+    "SweetCream_Dish"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step1/S1-Q1-QL1.asset:16-26",
+    "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step2/S2-Q1-QL1.asset:16-27",
+    "Assets/ScriptableObjects/Quests/Questline1/Quest1/Step3/S3-Q1-QL1.asset:16-27",
+    "Assets/ScriptableObjects/Quests/Questline3/Quest1/Step1/S1-Q1-QL3.asset:16-26",
+    "Assets/ScriptableObjects/Quests/Questline5/Quest1/Step1/S1-Q1-QL5.asset:16-26"
+   ]
+  },
+  {
+   "id": "Ayud",
+   "name": "Ayud",
+   "kind": "person",
+   "gives": [],
+   "wants": [
+    "SpecialSpoon"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline2/Quest1/Step1/S1-Q1-QL2.asset:15-23",
+    "Assets/ScriptableObjects/Quests/Questline2/Quest1/Step2/S2-Q1-QL2.asset:16-27"
+   ]
+  },
+  {
+   "id": "Terra",
+   "name": "Terra",
+   "kind": "person",
+   "gives": [
+    "SavoryDough_Recipe"
+   ],
+   "wants": [
+    "RockCritterEgg"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline2/Quest2/Step1/S1-Q2-QL2.asset:16-26",
+    "Assets/ScriptableObjects/Quests/Questline2/Quest2/Step2/S2-Q2-QL2.asset:16-27"
+   ]
+  },
+  {
+   "id": "Felfel",
+   "name": "Felfel",
+   "kind": "person",
+   "gives": [
+    "SpicySauce_Recipe"
+   ],
+   "wants": [
+    "Pepper"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step1/S1-Q1-QL4.asset:15-23",
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step4/S4-Q1-QL4.asset:16-27"
+   ]
+  },
+  {
+   "id": "Cerise",
+   "name": "Cerise",
+   "kind": "person",
+   "gives": [
+    "Pepper",
+    "SweetDough_Recipe"
+   ],
+   "wants": [
+    "RockCandy_Dish"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step2/S2-Q1-QL4.asset:15-23",
+    "Assets/ScriptableObjects/Quests/Questline4/Quest1/Step3/S3-Q1-QL4.asset:16-28"
+   ]
+  },
+  {
+   "id": "LegendaryChef",
+   "name": "Chef Comb",
+   "kind": "person",
+   "gives": [],
+   "wants": [
+    "CakeWithRockCandy_Dish",
+    "SpicyCakeWithPepper_Dish"
+   ],
+   "code": [
+    "Assets/ScriptableObjects/Quests/Questline6/Quest1/Step1/S1-Q1-QL6.asset:16-27"
+   ]
+  },
+  {
+   "id": "Groen",
+   "name": "Groen",
+   "kind": "critter",
+   "gives": [
+    "Seed"
+   ],
+   "count": 6,
+   "where": "6 on the hill",
+   "bites": 10,
+   "code": [
+    "Assets/ScriptableObjects/Configs/Droppables/PlantCritterReward.asset:16-20"
+   ]
+  },
+  {
+   "id": "Gluecose",
+   "name": "Gluecose",
+   "kind": "critter",
+   "gives": [
+    "SlimeCritterEgg",
+    "SpecialSpoon"
+   ],
+   "count": 3,
+   "where": "3 at the farms",
+   "bites": 15,
+   "code": [
+    "Assets/ScriptableObjects/Configs/Droppables/SlimeCritterSpecialReward.asset:16-27"
+   ]
+  },
+  {
+   "id": "Klipper",
+   "name": "Klipper",
+   "kind": "critter",
+   "gives": [
+    "RockCritterEgg"
+   ],
+   "count": 5,
+   "where": "1 at the farms and 4 in the cave",
+   "bites": 15,
+   "code": [
+    "Assets/ScriptableObjects/Configs/Droppables/RockCritterReward.asset:16-20"
+   ]
+  },
+  {
+   "id": "BigKlipper",
+   "name": "Big Klipper",
+   "kind": "critter",
+   "gives": [
+    "RockCritterEgg",
+    "GoldenEgg"
+   ],
+   "count": 1,
+   "where": "1 in the cave",
+   "bites": 15,
+   "code": [
+    "Assets/ScriptableObjects/Configs/Droppables/MountainRockCritterReward.asset:16-22"
+   ]
+  }
+ ]
+}

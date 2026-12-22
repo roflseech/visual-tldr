@@ -1,0 +1,25 @@
+{
+  "name": "visual-tldr",
+  "displayName": "Visual TL;DR",
+  "version": "1.0.0",
+  "description": "Shows what a merge request touches, how a system works now, and how the big systems of a project interact: an interactive page drawn from the real code, in one HTML file that works offline.",
+  "author": {
+    "name": "roflseech",
+    "url": "https://github.com/roflseech"
+  },
+  "homepage": "https://github.com/roflseech/visual-tldr",
+  "repository": "https://github.com/roflseech/visual-tldr",
+  "license": "MIT",
+  "keywords": [
+    "visualization",
+    "code-review",
+    "pull-request",
+    "merge-request",
+    "architecture",
+    "codebase",
+    "diagrams",
+    "html-report",
+    "offline",
+    "unity"
+  ]
+}

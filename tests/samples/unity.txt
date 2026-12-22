@@ -1,0 +1,711 @@
+A very small Unity project for test_unity.py. Every file starts with a line "=== path"; its .meta file is made from the path.
+"{guid:path}" stands for the id of that file. "png #rrggbb" makes a little picture of that colour.
+=== Assets/Garden/Features/Items/Item.cs
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Garden.Items
+{
+    public enum ItemKind { Tool, Machine, Food }
+
+    /// <summary>One thing the player can carry, buy or make.</summary>
+    [CreateAssetMenu]
+    public sealed class Item : ScriptableObject
+    {
+        [Header("What the player sees")]
+        [SerializeField] private string displayName;
+        [SerializeField] private Sprite icon;
+        [SerializeField] private ItemKind kind;
+
+        [Header("Numbers")]
+        [Tooltip("What it costs (coins).")]
+        [SerializeField] private int price;
+        [Tooltip("What it weighs (kg).")]
+        [SerializeField] private float weight = 1f;
+        [SerializeField] private Effort effort;
+        [Tooltip("How sharp it still is after some use.")]
+        [SerializeField] private AnimationCurve wear;
+        [SerializeField] private List<Item> needs;
+        [SerializeReference] private IEffect effect;
+
+        public string DisplayName => displayName;
+        public ItemKind Kind => kind;
+        public int Price => price;
+        public float Weight => weight;
+        public Effort Effort => effort;
+        public IReadOnlyList<Item> Needs => needs;
+    }
+
+    [Serializable]
+    public struct Effort
+    {
+        [Tooltip("How much earth it moves (kg).")] public int strength;
+        [Tooltip("How far it reaches (m).")] public float reach;
+    }
+
+    public interface IEffect { }
+
+    [Serializable]
+    public sealed class Spray : IEffect
+    {
+        public float metres;
+    }
+}
+=== Assets/Garden/Features/Items/Basket.cs
+using System.Collections.Generic;
+
+namespace Garden.Items
+{
+    /// <summary>What the player carries, and how heavy that is.</summary>
+    public sealed class Basket
+    {
+        public const float MostWeight = 20f;
+        private readonly List<Item> _items = new();
+
+        public float Weight { get; private set; }
+
+        public bool TryAdd(Item item)
+        {
+            if (Weight + item.Weight > MostWeight) return false;
+            _items.Add(item);
+            Weight += item.Weight;
+            return true;
+        }
+
+        public bool Has(Item item) => _items.Contains(item);
+
+        public void Empty()
+        {
+            _items.Clear();
+            Weight = 0f;
+        }
+    }
+}
+=== Assets/Garden/Features/Shop/Shop.cs
+using Garden.Items;
+
+namespace Garden.Shop
+{
+    /// <summary>Sells items for coins. The price is read when the player buys, never sent by the player.</summary>
+    public sealed class Shop
+    {
+        public const float Discount = 0.1f;
+        private readonly Purse _purse;
+        private readonly Basket _basket;
+
+        public Shop(Purse purse, Basket basket)
+        {
+            _purse = purse;
+            _basket = basket;
+        }
+
+        public bool TryBuy(Item item)
+        {
+            int price = PriceOf(item);
+            if (_purse.Coins < price) return false;
+            if (!_basket.TryAdd(item)) return false;
+            _purse.Take(price);
+            return true;
+        }
+
+        public int PriceOf(Item item) => item.Kind == ItemKind.Food ? item.Price : (int)(item.Price * (1f - Discount));
+    }
+}
+=== Assets/Garden/Features/Shop/Purse.cs
+namespace Garden.Shop
+{
+    public sealed class Purse
+    {
+        public int Coins { get; private set; } = 50;
+        public Shop LastShop { get; set; }
+
+        public void Take(int coins) => Coins -= coins;
+        public void Put(int coins) => Coins += coins;
+        public void NobodyCallsThis() { }
+        public void NobodyCallsThis(int twice) => Coins += twice;
+    }
+}
+=== Assets/Garden/Features/Shop/Discounts.cs
+using System;
+
+namespace Garden.Shop
+{
+    /// <summary>When the shop lowers its prices.</summary>
+    [Serializable]
+    public sealed class Discounts
+    {
+        public float atNight = 0.1f;
+    }
+}
+=== Assets/Garden/Features/Market/Stock.cs
+using System;
+using System.Collections.Generic;
+using Garden.Items;
+using Garden.Shop;
+using UnityEngine;
+
+namespace Garden.Market
+{
+    /// <summary>What the seller brings along.</summary>
+    public sealed partial class Stock : ScriptableObject
+    {
+        [SerializeField] private List<Offer> offers;
+        [SerializeField] private List<ItemKind> buys;
+        [SerializeField] private Discounts discounts;
+    }
+
+    [Serializable]
+    public struct Offer
+    {
+        public Item item;
+        [Tooltip("How many there are (pieces).")] public int pieces;
+        [Tooltip("How likely it is there on a day (%).")] public float chance;
+    }
+}
+=== Assets/Garden/Features/Market/Stock.Days.cs
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Garden.Market
+{
+    public sealed partial class Stock
+    {
+        [Tooltip("Days of the month on which the seller comes.")]
+        [SerializeField] private List<int> days;
+    }
+}
+=== Assets/Garden/Features/Market/Seller.cs
+using Garden.Items;
+using Garden.Shop;
+using UnityEngine;
+
+namespace Garden.Market
+{
+    /// <summary>Stands in the shed and offers one item a day.</summary>
+    public sealed class Seller : MonoBehaviour
+    {
+        [SerializeField] private Item offer;
+        private Shop.Shop _shop;
+
+        public void Meet(Purse purse, Basket basket)
+        {
+            _shop = new Shop.Shop(purse, basket);
+        }
+
+        public bool Talk()
+        {
+            Shop.Shop shop = _shop;
+            return shop.TryBuy(offer);
+        }
+    }
+}
+=== Assets/Garden/Features/Animals/Snail.cs
+using Garden.Items;
+using UnityEngine;
+
+namespace Garden.Animals
+{
+    public enum Mood { Asleep, Eating, Hiding }
+
+    /// <summary>Eats what grows at night, and hides from light.</summary>
+    public sealed class Snail : MonoBehaviour
+    {
+        [Tooltip("How fast it crawls (m/s).")]
+        [SerializeField] private float speed = 4f;
+        [Tooltip("How far it smells (m).")]
+        [SerializeField] private float sight = 8f;
+        [SerializeField] private Transform head;
+        [SerializeField] private Item carries;
+
+        private readonly SnailSense _sense = new();
+        private Mood _mood;
+
+        public Mood Decide(float distance, bool light, bool night, bool wounded, int friends)
+        {
+            if (light && distance < 3f) return Mood.Hiding;
+            if (wounded && friends == 0) return Mood.Hiding;
+            if (!night) return Mood.Asleep;
+            if (_mood == Mood.Eating && distance < sight * 2f) return Mood.Eating;
+            if (_mood == Mood.Hiding && distance < sight) return Mood.Hiding;
+            if (_sense.Hears(distance, sight) || friends > 2 && distance < sight * 1.5f) return Mood.Eating;
+            if (distance < 1f || wounded && night && distance < 2f) return Mood.Eating;
+            for (int i = 0; i < friends; i++) if (i % 2 == 0 && distance < i) return Mood.Eating;
+            return friends > 5 || distance < 0.5f && !light ? Mood.Eating : Mood.Asleep;
+        }
+
+        private void Update()
+        {
+            _mood = Decide(10f, false, true, false, 0);
+            if (_mood == Mood.Eating) transform.position += transform.forward * (speed * Time.deltaTime);
+        }
+    }
+
+    /// <summary>What a snail hears.</summary>
+    public sealed class SnailSense
+    {
+        private float _last;
+
+        public bool Hears(float distance, float sight)
+        {
+            bool heard = distance < sight || _last > 0f;
+            _last = heard ? 1f : _last - 0.1f;
+            return heard;
+        }
+    }
+}
+=== Assets/Garden/Tests/ShopTests.cs
+using Garden.Items;
+using Garden.Shop;
+using NUnit.Framework;
+
+namespace Garden.Tests
+{
+    public sealed class ShopTests
+    {
+        [Test]
+        public void AnEmptyPurseBuysNothing()
+        {
+            var shop = new Shop.Shop(new Purse(), new Basket());
+            Assert.IsNotNull(shop);
+        }
+    }
+}
+=== Assets/Garden/Content/Pictures/spade.png png #8d6e63
+=== Assets/Garden/Content/Items/Spade.asset
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Items/Item.cs}, type: 3}
+  m_Name: Spade
+  displayName: the old spade
+  icon: {fileID: 21300000, guid: {guid:Assets/Garden/Content/Pictures/spade.png}, type: 3}
+  kind: 0
+  price: 25
+  weight: 3
+  effort:
+    strength: 18
+    reach: 1.2
+  wear:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+    - serializedVersion: 3
+      time: 100
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+  needs: []
+  effect:
+    rid: -2
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+=== Assets/Garden/Content/Items/Twine.asset
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Items/Item.cs}, type: 3}
+  m_Name: Twine
+  displayName: the twine
+  icon: {fileID: 0}
+  kind: 0
+  price: 15
+  weight: 1
+  effort:
+    strength: 0
+    reach: 0
+  wear:
+    serializedVersion: 2
+    m_Curve: []
+  needs:
+  - {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Spade.asset}, type: 2}
+=== Assets/Garden/Content/Items/Hose.asset
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Items/Item.cs}, type: 3}
+  m_Name: Hose
+  displayName: 'the hose: reaches far'
+  icon: {fileID: 0}
+  kind: 1
+  price: 60
+  weight: 1.6
+  effort:
+    strength: 26
+    reach: 30
+  wear:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: -0.01
+    - serializedVersion: 3
+      time: 60
+      value: 0.2
+      inSlope: -0.01
+      outSlope: 0
+  needs:
+  - {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Spade.asset}, type: 2}
+  - {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+  effect:
+    rid: 1000
+  references:
+    version: 2
+    RefIds:
+    - rid: 1000
+      type: {class: Spray, ns: Garden.Items, asm: Assembly-CSharp}
+      data:
+        metres: 2.5
+=== Assets/Garden/Content/Items/Whistle.asset
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Items/Item.cs}, type: 3}
+  m_Name: Whistle
+  displayName: the whistle
+  icon: {fileID: 0}
+  kind: 0
+  price: 20
+  weight: 0.5
+  loudness: 9
+  effort:
+    strength: 0
+    reach: 0
+  needs: []
+=== Assets/Garden/Content/Stock.asset
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Market/Stock.cs}, type: 3}
+  m_Name: Stock
+  buys: 0000000002000000
+  days: 0e000000
+  offers:
+  - item: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Spade.asset}, type: 2}
+    pieces: 1
+    chance: 60
+  - item: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Spade.asset}, type: 2}
+    pieces: 3
+    chance: 10
+  - item: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Whistle.asset}, type: 2}
+    pieces: 1
+    chance: 0
+  discounts:
+    atNight: 0.2
+  surprise: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Hose.asset}, type: 2}
+=== Assets/Garden/Content/Shed.prefab
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  m_Component:
+  - component: {fileID: 400}
+  m_Name: Shed
+  m_IsActive: 1
+--- !u!4 &400
+Transform:
+  m_GameObject: {fileID: 100}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_Children:
+  - {fileID: 401}
+  - {fileID: 402}
+  - {fileID: 403}
+  m_Father: {fileID: 0}
+--- !u!1 &101
+GameObject:
+  m_Component:
+  - component: {fileID: 401}
+  - component: {fileID: 6501}
+  m_Name: Room
+  m_IsActive: 1
+--- !u!4 &401
+Transform:
+  m_GameObject: {fileID: 101}
+  m_LocalPosition: {x: 1, y: 0, z: 2}
+  m_Children: []
+  m_Father: {fileID: 400}
+--- !u!65 &6501
+BoxCollider:
+  m_GameObject: {fileID: 101}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  m_Size: {x: 6, y: 0.2, z: 4}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &102
+GameObject:
+  m_Component:
+  - component: {fileID: 402}
+  - component: {fileID: 6502}
+  m_Name: Attic
+  m_IsActive: 1
+--- !u!4 &402
+Transform:
+  m_GameObject: {fileID: 102}
+  m_LocalPosition: {x: 1, y: 3, z: 2}
+  m_Children: []
+  m_Father: {fileID: 400}
+--- !u!65 &6502
+BoxCollider:
+  m_GameObject: {fileID: 102}
+  m_IsTrigger: 0
+  m_Enabled: 1
+  m_Size: {x: 6, y: 0.2, z: 2}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &103
+GameObject:
+  m_Component:
+  - component: {fileID: 403}
+  - component: {fileID: 11403}
+  m_Name: Counter
+  m_IsActive: 1
+--- !u!4 &403
+Transform:
+  m_GameObject: {fileID: 103}
+  m_LocalPosition: {x: 2, y: 0.5, z: 3}
+  m_Children: []
+  m_Father: {fileID: 400}
+--- !u!114 &11403
+MonoBehaviour:
+  m_GameObject: {fileID: 103}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Market/Seller.cs}, type: 3}
+  offer: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Spade.asset}, type: 2}
+=== Assets/Garden/Content/Snail.prefab
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  m_Component:
+  - component: {fileID: 400}
+  - component: {fileID: 11400}
+  m_Name: Snail
+  m_IsActive: 1
+--- !u!4 &400
+Transform:
+  m_GameObject: {fileID: 100}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_Children:
+  - {fileID: 401}
+  m_Father: {fileID: 0}
+--- !u!114 &11400
+MonoBehaviour:
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: {guid:Assets/Garden/Features/Animals/Snail.cs}, type: 3}
+  m_Name: 
+  speed: 4
+  sight: 8
+  head: {fileID: 401}
+--- !u!1 &101
+GameObject:
+  m_Component:
+  - component: {fileID: 401}
+  - component: {fileID: 2300}
+  m_Name: Head
+  m_IsActive: 1
+--- !u!4 &401
+Transform:
+  m_GameObject: {fileID: 101}
+  m_LocalPosition: {x: 0, y: 0.8, z: 0.4}
+  m_Children: []
+  m_Father: {fileID: 400}
+--- !u!23 &2300
+MeshRenderer:
+  m_GameObject: {fileID: 101}
+  m_Enabled: 1
+=== Assets/Garden/Content/BigSnail.prefab
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5000
+PrefabInstance:
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100, guid: {guid:Assets/Garden/Content/Snail.prefab}, type: 3}
+      propertyPath: m_Name
+      value: BigSnail
+      objectReference: {fileID: 0}
+    - target: {fileID: 11400, guid: {guid:Assets/Garden/Content/Snail.prefab}, type: 3}
+      propertyPath: speed
+      value: 5
+      objectReference: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: {guid:Assets/Garden/Content/Snail.prefab}, type: 3}
+=== Assets/Garden/Content/Colony.prefab
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &700
+GameObject:
+  m_Component:
+  - component: {fileID: 740}
+  m_Name: Colony
+  m_IsActive: 1
+--- !u!4 &740
+Transform:
+  m_GameObject: {fileID: 700}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_Children:
+  - {fileID: 741}
+  m_Father: {fileID: 0}
+--- !u!1001 &7000
+PrefabInstance:
+  serializedVersion: 2
+  m_Modification:
+    m_TransformParent: {fileID: 740}
+    m_Modifications:
+    - target: {fileID: 16128, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: speed
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 16128, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: carries
+      value: 
+      objectReference: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+    - target: {fileID: 16128, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: 'carries.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+    - target: {fileID: 16128, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: meal
+      value: 
+      objectReference: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+    - target: {fileID: 16128, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: 'managedReferences[1000].eats'
+      value: 
+      objectReference: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+    - target: {fileID: 999, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+      propertyPath: slime
+      value: 
+      objectReference: {fileID: 11400000, guid: {guid:Assets/Garden/Content/Items/Twine.asset}, type: 2}
+  m_SourcePrefab: {fileID: 100100000, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+--- !u!4 &741 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4632, guid: {guid:Assets/Garden/Content/BigSnail.prefab}, type: 3}
+  m_PrefabInstance: {fileID: 7000}
+  m_PrefabAsset: {fileID: 0}
+=== Assets/Garden/Content/Snail.controller
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!91 &9100000
+AnimatorController:
+  m_Name: Snail
+  m_AnimatorParameters:
+  - m_Name: Speed
+    m_Type: 1
+    m_DefaultFloat: 0
+  - m_Name: Bite
+    m_Type: 9
+  m_AnimatorLayers:
+  - serializedVersion: 5
+    m_Name: Body
+    m_StateMachine: {fileID: 1107}
+--- !u!1107 &1107
+AnimatorStateMachine:
+  m_Name: Body
+  m_ChildStates:
+  - serializedVersion: 1
+    m_State: {fileID: 1101}
+    m_Position: {x: 200, y: 0, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1102}
+    m_Position: {x: 235, y: 65, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: 1103}
+    m_Position: {x: 270, y: 130, z: 0}
+  m_ChildStateMachines: []
+  m_AnyStateTransitions:
+  - {fileID: 1204}
+  m_DefaultState: {fileID: 1101}
+--- !u!1102 &1101
+AnimatorState:
+  m_Name: Lie
+  m_Transitions:
+  - {fileID: 1201}
+--- !u!1102 &1102
+AnimatorState:
+  m_Name: Run
+  m_Transitions:
+  - {fileID: 1202}
+--- !u!1102 &1103
+AnimatorState:
+  m_Name: Bite
+  m_Transitions:
+  - {fileID: 1203}
+--- !u!1101 &1201
+AnimatorStateTransition:
+  m_Conditions:
+  - m_ConditionMode: 3
+    m_ConditionEvent: Speed
+    m_EventTreshold: 0.1
+  m_DstState: {fileID: 1102}
+  m_HasExitTime: 0
+--- !u!1101 &1202
+AnimatorStateTransition:
+  m_Conditions:
+  - m_ConditionMode: 4
+    m_ConditionEvent: Speed
+    m_EventTreshold: 0.1
+  m_DstState: {fileID: 1101}
+  m_HasExitTime: 0
+--- !u!1101 &1203
+AnimatorStateTransition:
+  m_Conditions: []
+  m_DstState: {fileID: 1102}
+  m_ExitTime: 0.9
+  m_HasExitTime: 1
+--- !u!1101 &1204
+AnimatorStateTransition:
+  m_Conditions:
+  - m_ConditionMode: 1
+    m_ConditionEvent: Bite
+    m_EventTreshold: 0
+  m_DstState: {fileID: 1103}
+  m_HasExitTime: 0
+=== Packages/manifest.json nometa
+{"dependencies": {"com.unity.inputsystem": "1.7.0", "com.unity.ugui": "2.0.0"}}
+=== Tools/prices.json nometa
+{"Spade": {"price": 25}, "Hose": {"price": 60}}
+=== Tools/play.ts nometa
+// Plays a round without a person: calls the game by name.
+await game.call('Basket', 'Empty');
+=== Docs/Shop.md nometa
+# The shop
+
+What it sells and for how much.
+
+## Prices
+
+A spade costs 25 coins.
+
+## Discounts
+
+A tenth off for everything but food.
+=== ProjectSettings/ProjectVersion.txt nometa
+m_EditorVersion: 6000.0.32f1

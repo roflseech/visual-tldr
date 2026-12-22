@@ -1,0 +1,14 @@
+{
+ "kinds": {"dead": {"label": "Nothing arrives here", "color": "red"}},
+ "fields": {"says": false},
+ "things": [
+  {"id": "job", "icon": "⏰", "name": "A job starts", "says": "on an application server", "text": "Every 24 hours a job was to write the whole database into a file with [[pg_dump]] and upload it to Amazon S3. It ran on an ordinary application server, not on the database server."},
+  {"id": "ask", "icon": "📦", "name": "Which version?", "says": "the database's folder is not here", "text": "GitLab's package brings the tools of PostgreSQL 9.2 and of 9.6. Which ones it uses depends on the version noted in the database's folder, and an application server has no such folder."},
+  {"id": "old", "icon": "🔧", "name": "The default", "says": "the tools of 9.2", "text": "Without that folder the package falls back to PostgreSQL 9.2."},
+  {"id": "err", "icon": "🛑", "name": "Error, stop", "says": "the database is 9.6", "text": "pg_dump 9.2 does not work with a database of another major version. It stopped with an error, and the backup with it."},
+  {"id": "s3", "kind": "dead", "icon": "🪣", "name": "Amazon S3", "says": "no backup", "text": "When the team went to look for a backup, the storage was empty. Old backups are removed automatically after some time."},
+  {"id": "mail", "icon": "✉️", "name": "A mail goes out", "says": "it lacks DMARC", "text": "Jobs like this one report an error by mail, and in no other way. These mails were not set up for [[dmarc|DMARC]]."},
+  {"id": "rej", "icon": "📪", "name": "Rejected", "says": "by the mail server", "text": "That is why the mail server at the receiving end refused them."},
+  {"id": "team", "kind": "dead", "icon": "🧑‍💻", "name": "The team", "says": "no alarm", "text": "Nobody knew that the backups were failing until one was needed. A regular test would have shown it, but testing the backup was nobody's task."}
+ ]
+}

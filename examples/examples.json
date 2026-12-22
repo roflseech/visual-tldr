@@ -1,0 +1,42 @@
+{
+ "pull-request": {
+  "title": "One OAuth server, many company logins",
+  "text": "A pull request with 2,232 new lines: what it does, what it touches, and the 378 lines to read yourself.",
+  "from": "cloudflare/workers-oauth-provider, MIT, © Cloudflare, Inc.",
+  "source": {"repository": "cloudflare/workers-oauth-provider", "commit": "b9f2b6877bb306c7c9f07cba199dee48900ba239"},
+  "pictures": {"pull-request": ["page", "--width", "1120", "--height", "1160"], "change": ["The last minute", "--width", "1120"]}
+ },
+ "system": {
+  "title": "How Hono finds the handler for a request",
+  "text": "One system, down to the code: change the routes or the request and watch what becomes of it.",
+  "from": "honojs/hono 5.0.5, MIT, © Yusuke Wada and Hono contributors",
+  "source": {
+   "repository": "honojs/hono", "commit": "602ee7762c7fe2e1152a64ab963fdd38f190c0a7",
+   "only": ["/src/router/", "/src/hono-base.ts", "/src/hono.ts", "/src/compose.ts", "/src/request.ts", "/src/router.ts", "/src/types.ts", "/src/utils/url.ts", "/src/utils/mount.ts", "/src/client/utils.ts", "/src/helper/route/index.ts", "/src/middleware/combine/index.ts", "/src/middleware/method-not-allowed/index.ts", "/src/preset/", "/benchmarks/routers/src/", "/docs/MIGRATION.md"]
+  },
+  "pictures": {"system": ["Try it", "--width", "1120"]}
+ },
+ "overview": {
+  "title": "How ripgrep is put together",
+  "text": "A whole project: ten parts, who uses whom, and one search from the command to the coloured line.",
+  "from": "BurntSushi/ripgrep, MIT or Unlicense",
+  "source": {"repository": "BurntSushi/ripgrep", "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"},
+  "pictures": {"overview": ["page", "--width", "1120", "--height", "1010"]}
+ },
+ "unity": {
+  "title": "Chop Chop: every item, and the way to the winning cake",
+  "text": "What is in a game, read from its Unity project: a map to scale, the recipes, all 30 items, and what does not fit together yet.",
+  "from": "UnityTechnologies/open-project-1, Apache-2.0",
+  "source": {
+   "repository": "UnityTechnologies/open-project-1", "commit": "608eac98df29cd97821a6115cd52dfb9027345b1", "folder": "UOP1_Project",
+   "only": ["/README.md", "/LICENSE", "/UOP1_Project/ProjectSettings/", "/UOP1_Project/Packages/", "/UOP1_Project/Assets/**/*.meta", "/UOP1_Project/Assets/Scenes/Locations/*.unity", "/UOP1_Project/Assets/ScriptableObjects/", "/UOP1_Project/Assets/Scripts/", "/UOP1_Project/Assets/Prefabs/", "/UOP1_Project/Assets/LocalizationFiles/", "/UOP1_Project/Assets/Art/UI/InventoryItems/"]
+  },
+  "pictures": {"unity": ["The island of Yolk, and the six acts of its story", "--width", "1120"]}
+ },
+ "incident": {
+  "title": "Why nobody could just restore a backup",
+  "text": "No code at all: an incident report as a picture, with every way back and why it failed.",
+  "from": "Postmortem of the outage of January 31, 2017, by GitLab",
+  "pictures": {"incident": ["What was there to restore from", "--width", "1120"]}
+ }
+}

@@ -1,0 +1,610 @@
+{
+ "title": "One OAuth server, many company logins",
+ "summary": "**What it does.** This library adds OAuth to APIs on Cloudflare Workers. With it, a company can vouch for its employees: its login server signs a short-lived pass, and an app such as Claude swaps that for a token, without a consent page. The pull request readies this experimental feature for one server that many companies share. Now each company's keys are kept apart, the pass itself can say which API it is for, permissions stay within what the server offers, and the operator of the server can be told of every token made this way.\n\n**What it touches.** Only this feature, and one login that shares code with it: apps that prove who they are with a signature. Signing in with the browser, refreshing and exchanging tokens run as before.\n\n**Where to look.** Read four places yourself, 378 lines in all. Look hardest at how the companies at one login server are told apart (`tenant`, `aud_tenant`). If that goes wrong, no other check helps.",
+ "sets": {
+  "steps": "stations.json",
+  "differences": "differences.json"
+ },
+ "kinds": {
+  "token": {
+   "label": "The pass gives a token",
+   "color": "green"
+  },
+  "mark": {
+   "label": "Remembered as used",
+   "color": "violet"
+  },
+  "late": {
+   "label": "Checked, then refused",
+   "color": "gray"
+  },
+  "twice": {
+   "label": "Forgotten, but still good",
+   "color": "red"
+  },
+  "here": {
+   "label": "Changed",
+   "color": "orange"
+  },
+  "along": {
+   "label": "Changes along with it",
+   "color": "blue"
+  },
+  "still": {
+   "label": "Untouched",
+   "color": "gray"
+  }
+ },
+ "tiles": [
+  {
+   "value": "2,232",
+   "label": "new lines",
+   "text": "in 13 files"
+  },
+  {
+   "value": "1,449",
+   "label": "are tests",
+   "text": "and 117 are docs"
+  },
+  {
+   "value": "414",
+   "label": "are code",
+   "text": "the rest is comments and blank lines"
+  },
+  {
+   "value": "378",
+   "label": "to read yourself",
+   "text": "four places, each read whole"
+  }
+ ],
+ "modules": [
+  {
+   "name": "ema",
+   "role": "checks the signed passes of company logins"
+  },
+  {
+   "name": "workers-oauth-provider",
+   "role": "the OAuth server: hands out tokens and checks them"
+  }
+ ],
+ "chapters": [
+  {
+   "title": "What it does",
+   "text": "A pass is made for one employee, one app and one server, and it is good for a few minutes. Eight steps turn it into a token. The change is in seven of them, and the four big numbers are its main points.",
+   "views": [
+    {
+     "view": "custom",
+     "title": "How a pass becomes a token",
+     "text": "Click a step to read more and to see its code.",
+     "script": "way.js"
+    },
+    {
+     "view": "table",
+     "of": "differences",
+     "title": "What is different",
+     "columns": [
+      "name",
+      "before",
+      "now",
+      "step",
+      "code"
+     ],
+     "group": "part",
+     "groups": [
+      "The points of this change",
+      "Also changed"
+     ],
+     "note": "Left out because they are small: how the header of a pass is read, which keys fit `ES256`, how large a list of keys may be and how many are kept, and how the lifetime in the answer is counted."
+    }
+   ]
+  },
+  {
+   "title": "What it touches",
+   "text": "In the library's main file every new line belongs to the company login or to its options. But two of the other changed files also serve the login of apps that prove who they are with a signature of their own (`private_key_jwt`). That one is **not** experimental, and it changes too.",
+   "views": [
+    {
+     "view": "diagram",
+     "title": "One change, two logins",
+     "direction": "down",
+     "width": "two-thirds",
+     "nodes": [
+      {
+       "id": "ema",
+       "name": "Company login with a pass",
+       "text": "experimental",
+       "kind": "here",
+       "group": "ways",
+       "code": "src/oauth-provider.ts:4603-4789"
+      },
+      {
+       "id": "signed",
+       "name": "App login with a signature",
+       "text": "stable",
+       "kind": "along",
+       "group": "ways",
+       "code": "src/client-assertion.ts:236-273"
+      },
+      {
+       "id": "rest",
+       "name": "Browser sign-in, refreshing, exchanging",
+       "text": "stable",
+       "kind": "still",
+       "group": "ways"
+      },
+      {
+       "id": "keys",
+       "name": "Loading keys",
+       "text": "jwks.ts",
+       "kind": "here",
+       "code": "src/ema/jwks.ts:46-102"
+      },
+      {
+       "id": "sig",
+       "name": "Checking signatures",
+       "text": "signature.ts",
+       "kind": "here",
+       "code": "src/ema/signature.ts:32-82"
+      }
+     ],
+     "edges": [
+      [
+       "ema",
+       "keys"
+      ],
+      [
+       "ema",
+       "sig"
+      ],
+      [
+       "signed",
+       "keys"
+      ],
+      [
+       "signed",
+       "sig"
+      ]
+     ],
+     "groups": [
+      {
+       "id": "ways",
+       "name": "Who asks for a token"
+      }
+     ]
+    },
+    {
+     "view": "text",
+     "title": "What is different for the app login",
+     "width": "third",
+     "text": "- When it loads a list of keys again, it skips Cloudflare's cache, so it sees a new key sooner.\n- After a failed try it now waits 30 seconds, too. An app that has just replaced its key can be refused that long.\n- For `ES256` signatures it takes only keys on the matching curve.\n\nThe release note tells only of the first. Its last sentence calls this login \"unchanged\"; that holds for its ways to sign, not for these three."
+    }
+   ]
+  },
+  {
+   "title": "Where to look",
+   "text": "Most of the risk is in 378 lines. Read them whole and not only the changed lines, because a mistake is often in the line that did not change.",
+   "views": [
+    {
+     "view": "steps",
+     "title": "Four places to read yourself",
+     "width": "two-thirds",
+     "steps": [
+      {
+       "title": "The order of the checks, 187 lines",
+       "text": "Everything hangs on the order in this one function. Look for what happens too early: a field of the pass that decides something before the signature is checked, or a pass that counts as used although the app could still mend its request. The comment above the function gives the old order.",
+       "code": "src/oauth-provider.ts:4603-4789"
+      },
+      {
+       "title": "Which API a token is for, 56 lines",
+       "text": "The first place chooses the API, the second one checks the choice. The first is only right together with the second. A mistake here opens the wrong API. The next chapter shows all the cases.",
+       "code": [
+        "src/oauth-provider.ts:4842-4856",
+        "src/ema/validators.ts:306-346"
+       ]
+      },
+      {
+       "title": "Loading keys, 90 lines",
+       "text": "The app login with a signature uses the first of these, too. Ask what happens when many forged passes arrive at once, and when the login server of a company is down.",
+       "code": [
+        "src/ema/jwks.ts:46-102",
+        "src/oauth-provider.ts:4797-4829"
+       ]
+      },
+      {
+       "title": "What keeps two companies apart, 45 lines",
+       "text": "When several companies use one login server, `tenant` says whose employee this is, and `aud_tenant` which company is meant on this server. The first place checks these fields. The second is the example that operators will copy.",
+       "code": [
+        "src/ema/validators.ts:372-401",
+        "docs/advanced-configuration.md:170-184"
+       ]
+      }
+     ]
+    },
+    {
+     "view": "table",
+     "title": "Words you will meet there",
+     "width": "third",
+     "columns": [
+      "In the code",
+      "On this page"
+     ],
+     "rows": [
+      [
+       "ID-JAG, assertion",
+       "the pass"
+      ],
+      [
+       "IdP, issuer",
+       "a company's login server"
+      ],
+      [
+       "JWKS",
+       "its list of keys"
+      ],
+      [
+       "client",
+       "the app"
+      ],
+      [
+       "claims",
+       "the fields of the pass"
+      ],
+      [
+       "tenant, aud_tenant",
+       "the company: the login server's name for it, and this server's"
+      ],
+      [
+       "aud, audience",
+       "the server that the pass is made for"
+      ],
+      [
+       "resource",
+       "the API"
+      ],
+      [
+       "scope",
+       "what a token may do, its permissions"
+      ],
+      [
+       "jti, replay marker",
+       "the number of a pass, and the note that it was used"
+      ],
+      [
+       "grant",
+       "the stored entry for one login"
+      ],
+      [
+       "EMA",
+       "the whole feature: Enterprise-Managed Authorization"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Which API",
+   "text": "One server can guard several APIs, and a token opens exactly one of them. Until now the app had to say which, or the server took its default. Now the server also looks into the pass, but only after checking the signature: before that, anybody could have written it.",
+   "views": [
+    {
+     "view": "diagram",
+     "title": "If the app doesn't say which API",
+     "direction": "right",
+     "nodes": [
+      {
+       "id": "q",
+       "name": "How many of this server's APIs does the pass name?",
+       "shape": "round",
+       "code": "src/oauth-provider.ts:4842-4856"
+      },
+      {
+       "id": "one",
+       "name": "Token for that API",
+       "text": "new",
+       "kind": "new",
+       "code": "src/oauth-provider.ts:4848"
+      },
+      {
+       "id": "many",
+       "name": "Refused: the app must say which",
+       "text": "new; the pass can be used again",
+       "kind": "new",
+       "code": "src/oauth-provider.ts:4849-4854"
+      },
+      {
+       "id": "foreign",
+       "name": "Refused",
+       "code": "src/ema/validators.ts:316-324"
+      },
+      {
+       "id": "def",
+       "name": "Does the server have a default API?",
+       "shape": "round",
+       "code": "src/oauth-provider.ts:4855"
+      },
+      {
+       "id": "yes",
+       "name": "Token for the default API"
+      },
+      {
+       "id": "no",
+       "name": "Refused"
+      }
+     ],
+     "edges": [
+      [
+       "q",
+       "one",
+       "one"
+      ],
+      [
+       "q",
+       "many",
+       "several"
+      ],
+      [
+       "q",
+       "foreign",
+       "none, only foreign ones"
+      ],
+      [
+       "q",
+       "def",
+       "it names no API at all"
+      ],
+      [
+       "def",
+       "yes",
+       "yes"
+      ],
+      [
+       "def",
+       "no",
+       "no"
+      ]
+     ]
+    },
+    {
+     "view": "code",
+     "title": "The fifteen lines that decide it",
+     "code": "src/oauth-provider.ts:4842-4856",
+     "lines": [
+      [
+       4848,
+       "One of this server's APIs is named: the token is for that one."
+      ],
+      [
+       4849,
+       "Several: refused, even if one of them is the default."
+      ],
+      [
+       4855,
+       "None: the default. A pass that names only foreign APIs gets here too! What stops it is the next check, in validators.ts:316-324."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The last minute",
+   "text": "Clocks differ, so a pass is accepted for one more minute after it has expired. Until now that minute led nowhere: the server made every check, ran the operator's `mapClaims`, and refused at last. Now the pass gives a token in that minute, so the server also has to remember used passes for one minute longer. **The two changes belong together.** With the first alone, a pass would work twice.",
+   "views": [
+    {
+     "view": "timeline",
+     "title": "A pass that is good for five minutes and is used after one",
+     "unit": "min",
+     "rows": [
+      {
+       "name": "Until now",
+       "bars": [
+        {
+         "name": "gives a token",
+         "from": 0,
+         "to": 5,
+         "kind": "token"
+        },
+        {
+         "name": "checked, then refused",
+         "from": 5,
+         "to": 6,
+         "kind": "late"
+        },
+        {
+         "name": "remembered as used",
+         "from": 1,
+         "to": 5,
+         "kind": "mark"
+        }
+       ]
+      },
+      {
+       "name": "First change alone",
+       "bars": [
+        {
+         "name": "gives a token",
+         "from": 0,
+         "to": 6,
+         "kind": "token"
+        },
+        {
+         "name": "remembered as used",
+         "from": 1,
+         "to": 5,
+         "kind": "mark"
+        },
+        {
+         "name": "gives a second token",
+         "from": 5,
+         "to": 6,
+         "kind": "twice"
+        }
+       ]
+      },
+      {
+       "name": "This pull request",
+       "bars": [
+        {
+         "name": "gives a token",
+         "from": 0,
+         "to": 6,
+         "kind": "token"
+        },
+        {
+         "name": "remembered as used",
+         "from": 1,
+         "to": 6,
+         "kind": "mark"
+        }
+       ]
+      }
+     ],
+     "marks": [
+      {
+       "at": 1,
+       "name": "used"
+      },
+      {
+       "at": 5,
+       "name": "expired"
+      }
+     ],
+     "note": "The description says that a pass could be used twice in that minute before. The code says no: the old version refused every late pass at its last check."
+    },
+    {
+     "view": "diff",
+     "title": "First change: the last check allows the minute",
+     "code": "src/ema/validators.ts:518-520",
+     "width": "half"
+    },
+    {
+     "view": "diff",
+     "title": "Second change: used passes are remembered longer",
+     "code": "src/oauth-provider.ts:4697-4704",
+     "width": "half"
+    }
+   ]
+  },
+  {
+   "title": "Findings",
+   "text": "An AI agent read every changed line of code and compared it with the version before. It did not run anything.",
+   "views": [
+    {
+     "view": "check"
+    }
+   ]
+  }
+ ],
+ "check": [
+  {
+   "title": "While the operator's log is down, no pass works",
+   "level": "ask",
+   "text": "`onTokenIssued` runs before the app gets its token, and an error in it becomes a 500. By then the pass counts as used, so the app can't just try again: it has to fetch a new pass. The docs tell of the 500, but not of the lost pass. Do operators expect that from a function meant for logging?",
+   "code": [
+    "src/oauth-provider.ts:4754-4777",
+    "src/oauth-provider.ts:4697-4705",
+    "docs/advanced-configuration.md:187"
+   ]
+  },
+  {
+   "title": "A list that was a notice is now a limit",
+   "level": "low",
+   "text": "`scopesSupported` lists the permissions that the server advertises. For the company login it is a limit from now on: what `mapClaims` hands out beyond it is left out, and nothing is logged. The release note says that browser logins have the same limit, but that holds only for the library's own consent step. What an operator's own page hands to `completeAuthorization` is stored as it is. Operators who left a permission off the list may notice only when an API refuses.",
+   "code": [
+    "src/oauth-provider.ts:4886-4888",
+    "src/oauth-provider.ts:5925-5928",
+    ".changeset/ema-multi-tenant.md:8",
+    "src/oauth-consent.ts:226-238",
+    "src/oauth-provider.ts:6979",
+    "docs/authorization-server.md:184"
+   ]
+  },
+  {
+   "title": "The pause between key downloads has gaps",
+   "level": "low",
+   "how": "read in the code, not seen happening",
+   "text": "Forged passes should not cause a stream of downloads from a company's login server, so the docs promise 30 seconds between two. But each running copy of the server counts for itself, and two cases slip through even there. The pause is noted only when a download has ended, so every forged pass that arrives meanwhile starts one of its own. And once the loaded keys have run out while the login server is down, every request tries again.",
+   "code": [
+    "src/ema/jwks.ts:59-85",
+    "docs/advanced-configuration.md:161"
+   ]
+  },
+  {
+   "title": "Six sentences don't fit the code",
+   "level": "low",
+   "text": "- The comment above the main function still has the pass marked as used before the permissions are cut.\n- The description of `downscope` now stands above a new function.\n- The release note says that one change also applies to the app login with a signature, and five lines later, about ways to sign, that this login is unchanged.\n- The storage docs say of that login alone that its marks last through the minute of grace.\n- The docs say that a pass is accepted for six minutes at most. By the code it can be seven, and eight if the login server's clock is ahead.\n- The log says that a token was issued without the removed fields, before there is one.",
+   "code": [
+    "src/oauth-provider.ts:4598-4601",
+    "src/oauth-provider.ts:5917-5925",
+    ".changeset/ema-multi-tenant.md:21-26",
+    "storage-schema.md:229",
+    "docs/advanced-configuration.md:225",
+    "src/oauth-provider.ts:4673-4678"
+   ]
+  },
+  {
+   "title": "Two of the mended holes were not open before",
+   "level": "low",
+   "text": "The description says that an audit found them: a forged pass could find out which APIs a server has, and an expired pass could be used twice. But the version before (1.4.2) did not take the API from the pass at all, and it refused every late pass at the end. Both fixes are needed, because this change would open the holes. They are no reason to warn anybody about the old version.",
+   "code": [
+    "src/oauth-provider.ts:4653-4662",
+    "src/ema/validators.ts:518-520",
+    "src/oauth-provider.ts:4700-4701"
+   ]
+  },
+  {
+   "title": "The tests and the code were not run",
+   "level": "test",
+   "text": "The author reports 1,271 passing tests. The new tests for the three quantum-safe ways to sign skip themselves where the runtime doesn't know them, so look into the log of the test run whether they took part.",
+   "code": [
+    "tests/oauth-provider.test.ts:17364",
+    "tests/ema-validators.test.ts:409"
+   ]
+  },
+  {
+   "title": "Each of the twelve differences has a test",
+   "level": "ok",
+   "text": "All twelve were read, not run. They stand here in the order of the table \"What is different\". Each asks for a token as an app would, and looks at what comes back.",
+   "code": [
+    "tests/oauth-provider.test.ts:5973-6009",
+    "tests/oauth-provider.test.ts:16980-16990",
+    "tests/oauth-provider.test.ts:5850-5868",
+    "tests/oauth-provider.test.ts:5896-5921",
+    "tests/oauth-provider.test.ts:17427-17454",
+    "tests/oauth-provider.test.ts:17290-17299",
+    "tests/oauth-provider.test.ts:17607-17617",
+    "tests/oauth-provider.test.ts:17619-17651",
+    "tests/oauth-provider.test.ts:17042-17071",
+    "tests/oauth-provider.test.ts:5870-5882",
+    "tests/oauth-provider.test.ts:17485-17513",
+    "tests/oauth-provider.test.ts:17473-17483"
+   ]
+  },
+  {
+   "title": "A forged pass decides nothing",
+   "level": "ok",
+   "text": "Before the signature is checked, the server reads only the header of the pass and the name of the login server. It needs both to find the key. The API, the permissions and the user come after that.",
+   "code": [
+    "src/oauth-provider.ts:4623-4651",
+    "src/oauth-provider.ts:4657-4684"
+   ]
+  },
+  {
+   "title": "Without the feature, the main file does what it did",
+   "level": "ok",
+   "text": "The new parts run only if the operator has set `enterpriseManagedAuthorization`. What is different without it is the app login with a signature, as shown under \"What it touches\".",
+   "code": [
+    "src/oauth-provider.ts:2109-2125",
+    "src/oauth-provider.ts:4550-4557"
+   ]
+  }
+ ],
+ "maps": {
+  "only": [
+   "Changed tests",
+   "All changed files"
+  ],
+  "texts": {
+   "Changed tests": "The two that are gone asked for the old behaviour: an empty key name was ignored, and a pass was refused as soon as it had expired.",
+   "All changed files": "Click a file to see every changed line."
+  }
+ },
+ "subtitle": "[cloudflare/workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider/pull/427), [MIT](https://github.com/cloudflare/workers-oauth-provider/blob/b9f2b6877bb306c7c9f07cba199dee48900ba239/LICENSE.txt), © Cloudflare, Inc."
+}

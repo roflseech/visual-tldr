@@ -1,0 +1,195 @@
+{
+ "things": [
+  {
+   "id": "Seed",
+   "get": "the {{Groen.count}} Groens on the hill, one each",
+   "use": "sweet cream, both doughs, and one for Maqam",
+   "text": "The winning cake alone takes nine. The Groens are back when you return to the hill."
+  },
+  {
+   "id": "SlimeCritterEgg",
+   "get": "the {{Gluecose.count}} Gluecoses at the farms, one each",
+   "use": "spicy sauce and the savoury cake",
+   "text": "Three are all there are, because the Gluecoses come only once. Eating one gives nothing."
+  },
+  {
+   "id": "RockCritterEgg",
+   "get": "any Klipper, at the farms or in the cave",
+   "use": "salty dough, and to show Terra",
+   "text": "These never run out: a Klipper gets up again after eight seconds."
+  },
+  {
+   "id": "GoldenEgg",
+   "get": "the big Klipper in the cave, 8 times out of 10",
+   "use": "sweet dough",
+   "text": "Two times out of ten the big Klipper drops a rock critter's egg instead. It gets up again, so you can go on until you have one."
+  },
+  {
+   "id": "Pepper",
+   "get": "Cerise, four for a rock candy",
+   "use": "spicy sauce, and one for Felfel",
+   "text": "Four are all there are. Eat them, and Felfel's quest can't be finished."
+  },
+  {
+   "id": "PhoenixChick",
+   "get": "the bag of a new game",
+   "use": "rock candy",
+   "text": "This is Nar, who came with Hamlet. Nothing else in the game hands the chick out."
+  },
+  {
+   "id": "SpecialSpoon",
+   "get": "the second or third Gluecose you beat",
+   "use": "both doughs, and to show Ayud",
+   "text": "Called a spoon, drawn as a fork, and for Ayud it is “my hammer”."
+  },
+  {
+   "id": "SweetCream_Dish",
+   "get": "3 seeds",
+   "use": "rock candy, the sweet cake, and to show Maqam"
+  },
+  {
+   "id": "RockCandy_Dish",
+   "get": "a sweet cream and the chick",
+   "use": "the sweet cake, and one for Cerise"
+  },
+  {
+   "id": "SweetDough_Dish",
+   "get": "3 seeds, a golden egg, the spoon",
+   "use": "the sweet cake"
+  },
+  {
+   "id": "CakeWithRockCandy_Dish",
+   "get": "rock candy, sweet dough, sweet cream",
+   "use": "**winning the festival**"
+  },
+  {
+   "id": "SavoryDough_Dish",
+   "get": "3 seeds, a rock critter's egg, the spoon",
+   "use": "the savoury cake"
+  },
+  {
+   "id": "SpicySauce_Dish",
+   "get": "a pepper, a slime critter's egg",
+   "use": "the savoury cake"
+  },
+  {
+   "id": "SpicyCakeWithPepper_Dish",
+   "get": "spicy sauce, salty dough, a slime critter's egg",
+   "use": "**losing the festival**"
+  },
+  {
+   "id": "SweetCream_Recipe",
+   "get": "Maqam, for one seed"
+  },
+  {
+   "id": "RockCandy_Recipe",
+   "get": "Nar, by a sneeze on the sweet cream"
+  },
+  {
+   "id": "SweetDough_Recipe",
+   "get": "Cerise, along with the pepper"
+  },
+  {
+   "id": "CakeWithRockCandy_Recipe",
+   "get": "Maqam, in act 5"
+  },
+  {
+   "id": "SavoryDough_Recipe",
+   "get": "Terra, for a look at a rock critter's egg"
+  },
+  {
+   "id": "SpicySauce_Recipe",
+   "get": "Felfel, for one pepper"
+  },
+  {
+   "id": "SpicyCakeWithPepper_Recipe",
+   "get": "Maqam, in act 5"
+  },
+  {
+   "id": "Lemon",
+   "get": "nowhere: only a drop table that no critter on the island uses",
+   "text": "Twelve lemon trees full of fruit stand at the farms, but only as scenery."
+  },
+  {
+   "id": "Ginger",
+   "get": "nowhere: only a drop table that no critter on the island uses"
+  },
+  {
+   "id": "Lobster",
+   "get": "nowhere: only a drop table that no critter on the island uses"
+  },
+  {
+   "id": "LobsterSoup",
+   "get": "nowhere: only its own recipe leads to it"
+  },
+  {
+   "id": "RecipeForLobsterSoup",
+   "get": "nowhere",
+   "text": "A line that was given up: two lemons, a lobster, ginger and the hammer."
+  },
+  {
+   "id": "Hammer",
+   "get": "nowhere",
+   "text": "The only thing for the tab of clothes in the bag, so that tab stays empty."
+  },
+  {
+   "id": "Knife",
+   "get": "nowhere: nothing in the project asks for it"
+  },
+  {
+   "id": "Onion",
+   "get": "nowhere: its pick-up stands in no scene"
+  },
+  {
+   "id": "Lemonade",
+   "get": "nowhere: nothing in the project asks for it",
+   "text": "Its picture is gone, too."
+  },
+  {
+   "id": "BardHare",
+   "icon": "🐰",
+   "text": "A bard who knows Hamlet from before. Waits on the beach, and later at the market."
+  },
+  {
+   "id": "Ayud",
+   "icon": "🧑‍🌾",
+   "text": "Works on the farms, where Gluecoses eat the harvest."
+  },
+  {
+   "id": "Terra",
+   "icon": "🧑‍🌾",
+   "text": "Stands before the small cave at the farms and needs a Klipper's egg for a cake."
+  },
+  {
+   "id": "Felfel",
+   "icon": "🌶️",
+   "text": "Sells at the market, but “my best merchandise was swept clear early this morning”."
+  },
+  {
+   "id": "Cerise",
+   "icon": "🧁",
+   "text": "Cooks alone in the forest and does not take part, because “it wouldn't be fair for everyone else”."
+  },
+  {
+   "id": "LegendaryChef",
+   "icon": "🧑‍🍳",
+   "text": "The judge of the festival, in the upper town. Takes one of the two cakes, once."
+  },
+  {
+   "id": "Groen",
+   "text": "A plant that eats meat. All of them are back when you return to the hill."
+  },
+  {
+   "id": "Gluecose",
+   "text": "A slime. The three come once, when Ayud has talked to you."
+  },
+  {
+   "id": "Klipper",
+   "text": "A rock critter. Falls asleep when you beat it, and gets up again after eight seconds."
+  },
+  {
+   "id": "BigKlipper",
+   "text": "Twice as big as the others, and the only one with golden eggs."
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{"things": [
+ {"id": "app", "name": "App", "group": "Core", "files": 6, "lines": 420, "changes": 9, "parent": null, "text": "Starts everything and wires it together."},
+ {"id": "storefront", "name": "Storefront", "group": "Pages", "files": 31, "lines": 4200, "changes": 14, "parent": "app", "text": "The pages every visitor sees."},
+ {"id": "search", "name": "Search", "group": "Pages", "files": 12, "lines": 1900, "changes": 6, "parent": "storefront"},
+ {"id": "cart", "name": "Cart", "group": "Pages", "files": 9, "lines": 1300, "changes": 8, "parent": "storefront"},
+ {"id": "checkout", "name": "Checkout", "group": "Pages", "files": 14, "lines": 2600, "changes": 17, "parent": "storefront", "text": "From the full cart to the paid order."},
+ {"id": "admin", "name": "Admin pages", "group": "Pages", "files": 26, "lines": 3900, "changes": 5, "parent": "app"},
+ {"id": "catalog", "name": "Catalog", "group": "Rules", "files": 18, "lines": 3100, "changes": 4, "parent": "app", "text": "What there is to buy, with prices and pictures."},
+ {"id": "orders", "name": "Orders", "group": "Rules", "files": 21, "lines": 4800, "changes": 12, "parent": "app", "text": "What was bought, and what has become of it."},
+ {"id": "payments", "name": "Payments", "group": "Rules", "files": 11, "lines": 2700, "changes": 15, "parent": "orders"},
+ {"id": "shipping", "name": "Shipping", "group": "Rules", "files": 8, "lines": 1200, "changes": 2, "parent": "orders"},
+ {"id": "stock", "name": "Stock", "group": "Rules", "files": 7, "lines": 1100, "changes": 3, "parent": "catalog"},
+ {"id": "users", "name": "Users", "group": "Rules", "files": 13, "lines": 2200, "changes": 4, "parent": "app"},
+ {"id": "mail", "name": "Mail", "group": "Core", "files": 6, "lines": 800, "changes": 2, "parent": "app"},
+ {"id": "database", "name": "Database", "group": "Core", "files": 10, "lines": 1500, "changes": 3, "parent": "app"}],
+ "links": [
+ {"from": "app", "to": "storefront", "kind": "uses", "n": 4}, {"from": "app", "to": "admin", "kind": "uses", "n": 3}, {"from": "storefront", "to": "catalog", "kind": "uses", "n": 26}, {"from": "storefront", "to": "cart", "kind": "uses", "n": 9}, {"from": "search", "to": "catalog", "kind": "uses", "n": 14},
+ {"from": "cart", "to": "catalog", "kind": "uses", "n": 11}, {"from": "cart", "to": "stock", "kind": "uses", "n": 4}, {"from": "checkout", "to": "cart", "kind": "uses", "n": 12}, {"from": "checkout", "to": "orders", "kind": "uses", "n": 17}, {"from": "checkout", "to": "payments", "kind": "uses", "n": 9},
+ {"from": "checkout", "to": "users", "kind": "uses", "n": 8}, {"from": "admin", "to": "orders", "kind": "uses", "n": 13}, {"from": "admin", "to": "catalog", "kind": "uses", "n": 19}, {"from": "admin", "to": "users", "kind": "uses", "n": 6}, {"from": "orders", "to": "payments", "kind": "uses", "n": 10},
+ {"from": "payments", "to": "orders", "kind": "uses", "n": 7}, {"from": "orders", "to": "stock", "kind": "uses", "n": 8}, {"from": "orders", "to": "shipping", "kind": "uses", "n": 5}, {"from": "orders", "to": "mail", "kind": "uses", "n": 6}, {"from": "users", "to": "mail", "kind": "uses", "n": 3},
+ {"from": "catalog", "to": "database", "kind": "uses", "n": 12}, {"from": "orders", "to": "database", "kind": "uses", "n": 21}, {"from": "users", "to": "database", "kind": "uses", "n": 9}, {"from": "payments", "to": "database", "kind": "uses", "n": 6}, {"from": "stock", "to": "database", "kind": "uses", "n": 4}]}

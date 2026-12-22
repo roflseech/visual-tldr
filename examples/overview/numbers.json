@@ -1,0 +1,12 @@
+{
+ "flags": 108,
+ "libraries": 9,
+ "threads": 12,
+ "buffer": 64,
+ "types": 224,
+ "mini": 69,
+ "defs": 8153,
+ "hiargs": 1658,
+ "incremental": 1363,
+ "starts": 387
+}

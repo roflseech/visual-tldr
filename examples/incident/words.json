@@ -1,0 +1,10 @@
+[
+  {"id": "wal", "kind": "word", "name": "WAL", "text": "The write-ahead log: a journal into which PostgreSQL writes every change first. A standby server reads this journal to follow the live one. Archiving it means that old parts are also kept somewhere else."},
+  {"id": "pg_basebackup", "kind": "word", "name": "pg_basebackup", "text": "The PostgreSQL tool that copies a whole running database server over the network, for example to fill a new standby server."},
+  {"id": "pg_dump", "kind": "word", "name": "pg_dump", "text": "The PostgreSQL tool that writes the content of a database into a file, from which it can be loaded again elsewhere."},
+  {"id": "max_wal_senders", "kind": "word", "name": "max_wal_senders", "text": "The PostgreSQL setting for how many connections a server gives to standby servers and copy tools at the same time."},
+  {"id": "max_connections", "kind": "word", "name": "max_connections", "text": "The PostgreSQL setting for how many clients can be connected at the same time. The server sets resources aside for all of them when it starts, among them semaphores, of which the operating system has a limited number."},
+  {"id": "strace", "kind": "word", "name": "strace", "text": "A Linux tool that shows which calls a running program makes to the operating system, often used to see what it is waiting for."},
+  {"id": "lvm", "kind": "word", "name": "LVM snapshot", "text": "LVM manages disks under Linux. Its snapshots freeze the state of a disk at one moment, and the frozen state can then be copied."},
+  {"id": "dmarc", "kind": "word", "name": "DMARC", "text": "A way for mail servers to check whether a mail really comes from the domain that it names. What fails the check can be refused."}
+]

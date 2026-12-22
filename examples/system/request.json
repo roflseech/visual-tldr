@@ -1,0 +1,14 @@
+{
+ "paths": [
+  "App=src/hono-base.ts;src/hono.ts;src/preset/quick.ts;src/preset/tiny.ts",
+  "Path and chain=src/utils/url.ts;src/compose.ts",
+  "SmartRouter=src/router/smart-router",
+  "RegExpRouter=src/router/reg-exp-router",
+  "TrieRouter=src/router/trie-router",
+  "Small routers=src/router/linear-router;src/router/pattern-router",
+  "Shared contract=src/router.ts;src/router/utils.ts"
+ ],
+ "since": "2026-12-01",
+ "days": 90,
+ "name": "Hono router"
+}

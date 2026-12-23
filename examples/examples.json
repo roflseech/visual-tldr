@@ -21,7 +21,7 @@
   "text": "A whole project: ten parts, who uses whom, and one search from the command to the coloured line.",
   "from": "BurntSushi/ripgrep, MIT or Unlicense",
   "source": {"repository": "BurntSushi/ripgrep", "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"},
-  "pictures": {"overview": ["page", "--width", "1120", "--height", "1010"], "connections": ["Who uses whom", "--width", "1120"]}
+  "pictures": {"overview": ["page", "--width", "1120", "--height", "1010"]}
  },
  "unity": {
   "title": "Chop Chop: every item, and the way to the winning cake",

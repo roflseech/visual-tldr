@@ -4,9 +4,9 @@
 
 # Visual TL;DR
 
-<a href="https://roflseech.github.io/visual-tldr/pull-request/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/change-dark.png"><img src="docs/change-light.png" alt="A page about a commit: a summary, the numbers, a diagram of the eight steps with the changed ones marked, and beside it the code with the changed lines."></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cloud-dark.png"><img src="docs/cloud-light.png" alt="A cloud of 116 files as dots in ten coloured islands, one for each part of a game's UI, with lines between the files that use each other."></picture>
 
-<sub>A page about [a commit in cloudflare/workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider/pull/427). [Open it](https://roflseech.github.io/visual-tldr/pull-request/)</sub>
+<sub>The UI code of a Unity game: each dot is a file, each island a part, each line a use.</sub>
 
 </div>
 
@@ -21,9 +21,9 @@ Install it in Claude Code (needs Python 3.9 or newer and git):
 
 [Other agents and updates](#other-agents-and-updates) · [Example pages](https://roflseech.github.io/visual-tldr/)
 
-<a href="https://roflseech.github.io/visual-tldr/overview/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png"><img src="docs/overview-light.png" alt="The parts of ripgrep and what passes between them when somebody types rg foo."></picture></a>
+<a href="https://roflseech.github.io/visual-tldr/pull-request/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/change-dark.png"><img src="docs/change-light.png" alt="A page about a commit: a summary, the numbers, a diagram of the eight steps with the changed ones marked, and beside it the code with the changed lines."></picture></a>
 
-<sub>*Show me the big parts of ripgrep and how they work together.* [Open this page](https://roflseech.github.io/visual-tldr/overview/)</sub>
+<sub>A page about [a commit in cloudflare/workers-oauth-provider](https://github.com/cloudflare/workers-oauth-provider/pull/427). [Open it](https://roflseech.github.io/visual-tldr/pull-request/)</sub>
 
 ## What it can show
 
@@ -36,17 +36,17 @@ It finds names and callers in C#, Python, JavaScript, TypeScript, C, C++, Rust, 
 
 ## More examples
 
+**A whole project.** *Show me the big parts of ripgrep and how they work together.*
+
+<a href="https://roflseech.github.io/visual-tldr/overview/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png"><img src="docs/overview-light.png" alt="The parts of ripgrep and what passes between them when somebody types rg foo."></picture></a>
+
+<sub>[Open this page](https://roflseech.github.io/visual-tldr/overview/)</sub>
+
 **A system you can try out.** *How does Hono find the right handler for a request?*
 
 <a href="https://roflseech.github.io/visual-tldr/system/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/system-dark.png"><img src="docs/system-light.png" alt="Routes that the reader can change, the tree and the regular expression that Hono makes of them, and what a request finds there."></picture></a>
 
 <sub>Change the routes or the request, and the drawing follows. [Open this page](https://roflseech.github.io/visual-tldr/system/)</sub>
-
-**Who uses whom.** The connections between the parts of ripgrep.
-
-<a href="https://roflseech.github.io/visual-tldr/overview/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/connections-dark.png"><img src="docs/connections-light.png" alt="The parts of ripgrep as boxes, with an arrow from each part to those that it uses."></picture></a>
-
-<sub>From the [same page about ripgrep](https://roflseech.github.io/visual-tldr/overview/) as above.</sub>
 
 The requests are shortened here. [examples/](examples/README.md) has the full ones and the sources of the pages.
 

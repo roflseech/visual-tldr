@@ -12,13 +12,23 @@
 
 A skill for Claude Code and other coding agents. Ask about a commit, a system or a whole project, and it makes an interactive HTML page with diagrams and the code behind them. The page is one file and works offline.
 
-Install it in Claude Code (needs Python 3.9 or newer and git):
+## Install
+
+You need Python 3.9 or newer and git.
+
+Claude Code:
 
 ```
 /plugin install visual-tldr --marketplace roflseech/visual-tldr
 ```
 
-[Other agents and updates](#other-agents-and-updates) · [Example pages](https://roflseech.github.io/visual-tldr/)
+Codex, Copilot, Cursor and other agents:
+
+```
+npx skills add roflseech/visual-tldr
+```
+
+[Example pages](https://roflseech.github.io/visual-tldr/)
 
 <a href="https://roflseech.github.io/visual-tldr/pull-request/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/change-dark.png"><img src="docs/change-light.png" alt="A page about a commit: a summary, the numbers, a diagram of the eight steps with the changed ones marked, and beside it the code with the changed lines."></picture></a>
 
@@ -65,38 +75,6 @@ To be sure that the skill is used, begin with `/visual-tldr`, or with `$visual-t
 Pages are saved in the folder `visual-briefs` of your project, which git ignores. You can ask for more on a page (*Also show what happens without a network*) or have it brought up to date after the code has changed.
 
 The skill's scripts upload nothing. They use the network only when you ask for a pull or merge request by its number. What your agent reads still goes to the provider of its model. Details are in [SECURITY.md](SECURITY.md).
-
-## Other agents and updates
-
-**Claude Code**
-
-Use the command at the top. Versions before 2.1.275 need two:
-
-```
-/plugin marketplace add roflseech/visual-tldr
-/plugin install visual-tldr@roflseech-skills
-```
-
-To update, run this in a terminal:
-
-```
-claude plugin marketplace update roflseech-skills
-claude plugin update visual-tldr@roflseech-skills
-```
-
-**Codex, Copilot, Cursor and other agents** (needs Node)
-
-```
-npx skills add roflseech/visual-tldr
-```
-
-To update: `npx skills update`
-
-**By hand**
-
-Copy the folder `skills/visual-tldr` into `.claude/skills/` (Claude Code) or `.agents/skills/` (other agents), in your project or your home folder. To update, copy it again.
-
-The skill was tested with Claude Code. In Codex and Copilot only the installation has been tried.
 
 ## Licence
 

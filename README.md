@@ -15,8 +15,7 @@ A skill for Claude Code and other coding agents. Ask about a commit, a system or
 Install it in Claude Code (needs Python 3.9 or newer and git):
 
 ```
-/plugin marketplace add roflseech/visual-tldr
-/plugin install visual-tldr@roflseech-skills
+/plugin install visual-tldr --marketplace roflseech/visual-tldr
 ```
 
 [Other agents and updates](#other-agents-and-updates) · [Example pages](https://roflseech.github.io/visual-tldr/)
@@ -71,7 +70,14 @@ The skill's scripts upload nothing. They use the network only when you ask for a
 
 **Claude Code**
 
-Use the two commands at the top. To update, run this in a terminal:
+Use the command at the top. Versions before 2.1.275 need two:
+
+```
+/plugin marketplace add roflseech/visual-tldr
+/plugin install visual-tldr@roflseech-skills
+```
+
+To update, run this in a terminal:
 
 ```
 claude plugin marketplace update roflseech-skills

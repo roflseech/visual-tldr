@@ -7,7 +7,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from .common import FOLDER, clean_paths, clip, code_host, count, die, git, list_files, listing, only_lines, project_of, project_root, read_json, read_own, report_folder, shown_name, under, write_json, EMPTY_TREE
+from .common import FOLDER, clean_paths, clip, code_host, count, die, full_path, git, list_files, listing, only_lines, project_of, project_root, read_json, read_own, report_folder, shown_name, under, write_json, EMPTY_TREE
 from .hide import hide_all
 from .languages import CALLED, language_of, sentence
 from .project import Project, read_history
@@ -96,7 +96,7 @@ class Tally:
 
 def scan(args):
     began = time.time()
-    out = Path(args.out).expanduser().resolve() if args.out else None
+    out = full_path(args.out) if args.out else None
     if out and not args.name:  # the same report again, with more in it or with fresh code
         asked = read_json(out / 'request.json')
         if not asked:

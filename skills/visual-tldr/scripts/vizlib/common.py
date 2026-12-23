@@ -83,6 +83,11 @@ def only_lines(plain):
 
 # ---------------------------------------------------------------- files
 
+def full_path(path):
+    """The whole path to something that need not exist yet. With Python 3.9 on Windows, resolve() alone leaves such a path as it was given."""
+    return (Path.cwd() / Path(path).expanduser()).resolve()
+
+
 def read_json(path):
     try:
         return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else None
@@ -117,9 +122,9 @@ def this_command(file):
             project = w.split('=', 1)[-1]
         elif before != '--out' and w not in ('--out', '--project') and not w.startswith('--out='):
             kept.append(w)
-    here, report = Path(project).expanduser().resolve(), read_json(file.parent / 'report.json')
+    here, report = full_path(project), read_json(file.parent / 'report.json')
     named = report.get('project') if isinstance(report, dict) else None
-    return kept if file.parent.parent.name == FOLDER or named and Path(named).expanduser().resolve() == here else [*kept, '--project', here.as_posix()]
+    return kept if file.parent.parent.name == FOLDER or named and full_path(named) == here else [*kept, '--project', here.as_posix()]
 
 
 def under(path, folder):
@@ -132,7 +137,7 @@ def why_aside(path):
 
 
 def project_root(path):
-    root = Path(path).expanduser().resolve()
+    root = full_path(path)
     if not root.is_dir():
         die(f'no such folder: {root}')
     top = (git(root, 'rev-parse', '--show-toplevel') or '').strip()
@@ -265,7 +270,7 @@ def store(root, make=False):
 def report_folder(out, root, name):
     """The folder given with --out, else a new one: in the project if there is one, in the working folder if not."""
     if out:
-        return Path(out).expanduser().resolve()
+        return full_path(out)
     return store(root, make=True) / slug(name) if root else Path.cwd() / FOLDER / slug(name)
 
 

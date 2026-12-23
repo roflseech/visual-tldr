@@ -13,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from ..common import clip, count, die, git, list_files, project_root, read_json, store, this_command, under, write_json, write_text
+from ..common import clip, count, die, full_path, git, list_files, project_root, read_json, store, this_command, under, write_json, write_text
 from ..sets import near
 from .csharp import CsFile, clean_doc, read_members, read_types, sentence
 
@@ -1191,7 +1191,7 @@ def save(out, parts):
             for x in (parts.get(part) or [])[:14]:
                 print('  ' + short({k: v for k, v in x.items() if k != 'asset'}, 260))
         return None
-    path = Path(out).expanduser().resolve()
+    path = full_path(out)
     if path.suffix != '.json':
         die('--out is the file to write, for example <report folder>/items.json')
     rows = lambda listed: ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in listed)
@@ -1286,7 +1286,7 @@ def show(u, path, args):
     if not docs:
         die(f'{path} is not one of Unity\'s text files')
     if args.out:
-        to, found = Path(args.out).expanduser().resolve(), {}
+        to, found = full_path(args.out), {}
         if to.suffix != '.json':
             die('--out is the file to write, for example <report folder>/data/settings.json')
         for number, _, kind, fields in docs:

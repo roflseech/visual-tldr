@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 from . import shoot
-from .common import FOLDER, HOME, SKILL, code_host, count, die, git, list_files, listing, only_lines, project_of, project_root, read_json, read_own, run, shown_names, slug, store, under, write_json, write_text
+from .common import FOLDER, HOME, SKILL, code_host, count, die, full_path, git, list_files, listing, only_lines, project_of, project_root, read_json, read_own, run, shown_names, slug, store, under, write_json, write_text
 from .hide import hide_all, hide_lines
 from .pictures import Pictures, png_of_tga, rows_of_png
 from .sets import COLORS, Sets, Wrong, code_overview, near
@@ -880,7 +880,7 @@ def folder(args):
     given = args.out or getattr(args, 'report', None)
     if not given:
         die('which report? Give its folder; `reports` lists those of a project')
-    return Path(given).expanduser().resolve()
+    return full_path(given)
 
 
 def build_command(args):

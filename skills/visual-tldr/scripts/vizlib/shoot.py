@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
-from .common import count, die, run, slug
+from .common import count, die, full_path, run, slug
 from .pictures import as_text, size_of
 from .sets import near
 
@@ -161,14 +161,14 @@ def picture_command(args):
             file = file.with_name(f'{file.stem}-{name}{file.suffix}') if file and file.suffix and len(args.parts) < 2 else file
             picture_command(argparse.Namespace(**{**vars(args), 'light': name == 'light', 'dark': name == 'dark', 'file': file, 'show': False}))
         return
-    out = Path(args.out).expanduser().resolve()
+    out = full_path(args.out)
     page = out if out.suffix == '.html' else out / 'report.html'
     if not page.is_file():
         die(f'no page yet: run build first ({page.as_posix()})')
     exe = browser()
     if not exe:
         die('no Edge or Chrome found, so no picture. The page itself still works: ' + page.as_posix())
-    given = Path(args.file).expanduser().resolve() if args.file else None
+    given = full_path(args.file) if args.file else None
     folder = given if given and not given.suffix else given.parent if given else Path(tempfile.gettempdir()) / 'viz-pictures' / slug(page.parent.name)  # pictures for a quick look don't belong into the report
     folder.mkdir(parents=True, exist_ok=True)
     look_ = 'dark' if args.dark else 'light' if args.light else ''  # without either, the page looks as it does on this computer

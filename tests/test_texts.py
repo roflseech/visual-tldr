@@ -97,12 +97,11 @@ class Texts(unittest.TestCase):
         self.assertEqual(dict(re.findall(r'^\| `([\w.]+)` \|.*\| `([0-9a-f]{64})` \|$', text, re.M)), {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files})
 
     def test_one_version(self):
-        """The two manifests, the marketplace and the list of changes speak of the same thing."""
-        a, b, shop = (json.loads((ROOT / f).read_text(encoding='utf-8')) for f in ('plugin.json', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'))
-        self.assertEqual({k: v for k, v in a.items() if k not in ('$schema', 'extensions')}, {k: v for k, v in b.items() if k != 'displayName'})
-        self.assertEqual((a['name'], shop['plugins'][0]['name'], shop['plugins'][0]['description']), (SKILL.name, a['name'], a['description']))
-        self.assertEqual(re.search(r'^## \[?(\d+\.\d+\.\d+)', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M).group(1), a['version'])
-        self.assertIn(a['license'], (ROOT / 'LICENSE').read_text(encoding='utf-8'))
+        """The manifest, the marketplace file and the list of changes speak of the same thing."""
+        plugin, shop = (json.loads((ROOT / '.claude-plugin' / f).read_text(encoding='utf-8')) for f in ('plugin.json', 'marketplace.json'))
+        self.assertEqual((plugin['name'], shop['plugins'][0]['name'], shop['plugins'][0]['description']), (SKILL.name, plugin['name'], plugin['description']))
+        self.assertEqual(re.search(r'^## \[?(\d+\.\d+\.\d+)', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'), re.M).group(1), plugin['version'])
+        self.assertIn(plugin['license'], (ROOT / 'LICENSE').read_text(encoding='utf-8'))
 
 
 if __name__ == '__main__':
